@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html 
+	lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		
+<link rel="stylesheet" href="/css/layout.css">
+
+		
+		<title> 2026szb-clw服务器取证部分 -  爆米花苞の小窝</title>
+		<!-- <link rel="stylesheet" href="https://unpkg.com/mdui@1.0.2/dist/css/mdui.min.css" /> -->
+		<!-- <script src="https://unpkg.com/mdui@1.0.2/dist/js/mdui.min.js"></script> -->
+		
+<link rel="stylesheet" href="/lib/mdui/mdui.min.css">
+
+		
+<script src="/lib/mdui/mdui.min.js"></script>
+
+		<!-- lazyload -->
+		
+<script src="/lib/lazysizes.js"></script>
+
+		<!-- smooth-scrolling -->
+		
+<script src="/lib/smooth-scrolling.js"></script>
+
+		<!-- highlight -->
+		
+<link rel="stylesheet" href="/lib/highlight/atom-one-dark.min.css">
+
+		
+<script src="/lib/highlight/highlight.min.js"></script>
+
+		<!-- 预置 kiraicon -->
+		
+<link rel="stylesheet" href="/lib/iconfont/iconfont.css">
+
+		
+		<link
+			rel="shortcut icon"
+			href="/images/favicon.jpg"
+			type="image/png"
+		/>
+		
+<link rel="stylesheet" href="/deps/css/APlayer.min.css">
+
+		
+		
+<script src="/deps/js/APlayer.min.js"></script>
+<script src="/deps/js/Meting.min.js"></script>
+
+	<!-- hexo injector head_end start -->
+<style>
+/* 折行后不再需要横向滚动 */
+article .highlight {
+  overflow-x: hidden !important;
+}
+/* 改写后隐藏原来的行号列与表格布局 */
+article .highlight.hl-rewritten td.gutter {
+  display: none !important;
+}
+article .highlight.hl-rewritten td.code {
+  display: block !important;
+  width: 100% !important;
+}
+article .highlight.hl-rewritten td.code pre {
+  white-space: normal !important;
+  overflow: visible !important;
+  padding: 0 6px 0 0 !important;
+}
+article .highlight.hl-rewritten td.code pre code {
+  display: block !important;
+  white-space: normal !important;
+  counter-reset: hl-line;
+}
+/* 每一行：块级、可折行、左侧留出行号宽度 */
+article .highlight .hl-line {
+  position: relative;
+  padding-left: 1.8em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-height: 1.3em;
+  counter-increment: hl-line;
+}
+/* 行号：只出现在逻辑行开头，续行自然没有 */
+article .highlight .hl-line::before {
+  content: counter(hl-line);
+  position: absolute;
+  left: 0;
+  width: 1.2em;
+  text-align: right;
+  color: rgba(171, 178, 191, 0.5);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 供复制按钮识别换行的隐藏 <br> */
+article .highlight .hl-cbr {
+  display: none;
+}
+</style>
+<script>
+(function () {
+  function rewrite(fig) {
+    if (fig.classList.contains('hl-rewritten')) return;
+    var code = fig.querySelector('td.code pre code');
+    if (!code) return;
+
+    var lines = code.innerHTML.split(/<br\s*\/?>/i);
+    // 代码块末尾通常有一个 <br>，split 后多出一个空串
+    if (lines.length && lines[lines.length - 1] === '') lines.pop();
+    if (!lines.length) return;
+
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      out.push('<div class="hl-line">' + lines[i] + '<br class="hl-cbr"></div>');
+    }
+    code.innerHTML = out.join('');
+    fig.classList.add('hl-rewritten');
+  }
+
+  function init() {
+    var blocks = document.querySelectorAll('figure.highlight');
+    for (var i = 0; i < blocks.length; i++) rewrite(blocks[i]);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style>
+/* === 主题色 (color1) 覆盖：侧边栏、文章页、全局 === */
+
+/* 侧边栏头像光晕 */
+.kira-sidebar .kira-avatar { box-shadow: 0 0 2rem var(--theme-bg) !important; }
+/* 侧边栏四个菜单按钮（选中态 + 悬停态） */
+.kira-list-item.true { background: var(--theme-color) !important; box-shadow: 0 2px 12px var(--theme-color) !important; }
+.kira-list-item:hover { background-color: rgba(0, 0, 0, 0.08) !important; }
+/* 侧边栏彩色滚动条 */
+.kira-sidebar scrollbar::-webkit-scrollbar-thumb { background: var(--theme-color) !important; }
+/* 侧边栏小部件标题圆点 */
+.kira-sidebar .kira-widget-title::before { background: var(--theme-color) !important; }
+/* 侧边栏导航链接悬停 */
+.kira-sidebar .kira-widget-wrap .kira-widget .category-list a:hover,
+.kira-sidebar .kira-widget-wrap .kira-widget .archive-list-item a:hover { color: var(--theme-color) !important; }
+/* 侧边栏分类/归档计数 */
+.kira-sidebar .kira-widget-wrap .kira-widget .category-list-count,
+.kira-sidebar .kira-widget-wrap .kira-widget .archive-list-count { background-color: var(--theme-bg3) !important; }
+/* 侧边栏社交链接 */
+.kira-sidebar .kira-social a:hover { color: var(--theme-color) !important; }
+
+/* 文章内容区链接（不影响标题、CodePen、元信息） */
+article a:not(.headerlink):not(.top-jump):not(.post-meta-item):not(.CodePenLink) { color: var(--theme-color) !important; }
+article a:not(.headerlink):not(.top-jump):not(.post-meta-item):not(.CodePenLink):hover { border-bottom-color: var(--theme-color) !important; }
+/* 文章详情页元信息：移除链接图标，颜色由 rainbow 控制 */
+.kira-post-meta a::before { content: none !important; }
+.kira-post-meta a { color: inherit !important; }
+/* 文章列表标记（圆点 + 编号字体跟随背景色） */
+article ul li::before { background: var(--theme-color) !important; }
+article ul li::after { background: var(--theme-bg) !important; }
+article > ol > li::before { color: var(--theme-color) !important; background-color: var(--theme-bg) !important; }
+/* 行内代码字体及背景（仅行内代码，避免半透明主题色盖住代码块） */
+article code { color: var(--theme-color) !important; background-color: var(--theme-bg) !important; }
+/* 代码块内的 code 保持 highlight 主题原色，不叠加主题色底 */
+article pre code,
+article .highlight code {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+/* 首页封面悬停光晕 */
+.kira-post .kira-post-cover:hover { box-shadow: 0 0 15px rgba(var(--theme-rgb), 0.5) !important; }
+/* 二级标题动态线 */
+article h2::after { background: var(--theme-color) !important; }
+
+/* Rainbow 第 1 色覆盖 */
+.kira-rainbow a:nth-child(7n + 1) { background-color: var(--rainbow-bg1) !important; color: var(--rainbow-fg1) !important; }
+.kira-rainbow a:nth-child(7n + 2) { background-color: var(--rainbow-bg2) !important; color: var(--rainbow-fg2) !important; }
+.kira-rainbow a:nth-child(7n + 3) { background-color: var(--rainbow-bg3) !important; color: var(--rainbow-fg3) !important; }
+.kira-rainbow a:nth-child(7n + 4) { background-color: var(--rainbow-bg4) !important; color: var(--rainbow-fg4) !important; }
+.kira-rainbow a:nth-child(7n + 5) { background-color: var(--rainbow-bg5) !important; color: var(--rainbow-fg5) !important; }
+.kira-rainbow a:nth-child(7n + 6) { background-color: var(--rainbow-bg6) !important; color: var(--rainbow-fg6) !important; }
+.kira-rainbow a:nth-child(7n + 7) { background-color: var(--rainbow-bg7) !important; color: var(--rainbow-fg7) !important; }
+
+/* 色轮按钮 */
+#color-rotate-btn {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  z-index: 9999;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+#color-rotate-btn:hover { opacity: 1; }
+</style>
+<link rel="stylesheet" href="/live2d/css/live2d.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+	<body>
+		<div
+			class="kira-background"
+			style="background-image: url('/images/background.jpg')"
+		></div>
+		<div class="kira-header">
+    <a
+        class="kira-drawer-button mdui-ripple"
+        title="导航栏"
+        onclick="document.querySelector('.kira-sidebar-modal').classList.add('show');document.querySelector('.kira-sidebar#sidebar').classList.add('show');"
+    >
+        <i class="kirafont icon-menu"></i>
+    </a>
+    <a href="/" title="爆米花苞の小窝">
+        <img
+			src="/images/author.jpg"
+			alt="burpow"
+		/>
+    </a>
+</div>
+		<div class="kira-body">
+			<div class="kira-sidebar" id="sidebar">
+	<div class="kira-avatar mdui-ripple">
+		<a href="/images/author.jpg" title="burpow">
+			<img
+				src="/images/author.jpg"
+				alt="burpow"
+			/>
+		</a>
+	</div>
+	<div class="kira-count">
+		<div><span>文章</span>21</div>
+		<div><span>标签</span>4</div>
+		<div><span>分类</span>0</div>
+	</div>
+	<div class="kira-list">
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/"
+			title="回到首页"
+		>
+			<i
+				class="kirafont
+					
+						icon-home
+					"
+			></i>
+			<div class="kira-list-item-content">
+				回到首页
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/archive.html"
+			title="文章归档"
+		>
+			<i
+				class="kirafont
+					
+						icon-container
+					"
+			></i>
+			<div class="kira-list-item-content">
+				文章归档
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/about.html"
+			title="关于本人"
+		>
+			<i
+				class="kirafont
+					
+						icon-user
+					"
+			></i>
+			<div class="kira-list-item-content">
+				关于本人
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/friends.html"
+			title="我的朋友"
+		>
+			<i
+				class="kirafont
+					
+						icon-team
+					"
+			></i>
+			<div class="kira-list-item-content">
+				我的朋友
+			</div>
+		</a>
+		
+	</div>
+	<aside id="kira-sidebar">
+		
+			<div class="kira-widget-wrap">
+	<div class="kira-widget kira-social">
+		
+			<a
+				class="mdui-ripple"
+				href="tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=666666&website=www.oicqzone.com"
+				target="_blank"
+				mdui-tooltip="{content: 'QQ'}"
+				style="color: rgb(49, 174, 255); background-color: rgba(49, 174, 255, .1);"
+			>
+				<i
+					class="kirafont
+					
+						icon-QQ
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://space.bilibili.com/2032766147"
+				target="_blank"
+				mdui-tooltip="{content: '哔哩哔哩'}"
+				style="color: rgb(231, 106, 141); background-color: rgba(231, 106, 141, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-bilibili
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://github.com/youthfulnesszxx"
+				target="_blank"
+				mdui-tooltip="{content: 'GitHub'}"
+				style="color: rgb(25, 23, 23); background-color: rgba(25, 23, 23, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-github
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://gitee.com/<你的gitee id>"
+				target="_blank"
+				mdui-tooltip="{content: 'Gitee'}"
+				style="color: rgb(165, 15, 15); background-color: rgba(165, 15, 15, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-gitee
+					"
+				></i>
+			</a>
+		
+	</div>
+</div>
+
+		
+			
+		
+			
+	<div class="kira-widget-wrap">
+		<div id="randomtagcloud" class="kira-widget tagcloud kira-rainbow">
+			<a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/python%E8%8F%9C%E9%B8%9F/" style="font-size: 20px;">python菜鸟</a> <a href="/tags/%E5%8F%96%E8%AF%81/" style="font-size: 15px;">取证</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a>
+		</div>
+		
+	</div>
+
+
+		
+			
+	<div class="kira-widget-wrap">
+		<h3 class="kira-widget-title">
+			文章归档
+		</h3>
+		<div class="kira-widget">
+			<ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/">2026</a><span class="archive-list-count">21</span></li></ul>
+		</div>
+	</div>
+
+
+		
+	</aside>
+	<div class="kira-copyright">
+		&copy; 2026
+		<a href="/">burpow</a>
+		Powered by <a href="http://hexo.io/" target="_blank">Hexo</a> &
+		<a href="https://github.com/ch1ny/kira-hexo/" target="_blank">Kira-Hexo</a>
+		<br />
+		
+		<span id="busuanzi_container_site_pv">本站总访问量：<span id="busuanzi_value_site_pv">加载中</span> 次</span><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+	</div>
+	<div style="height: 300px;"></div>
+</div>
+<div
+	class="kira-sidebar-modal"
+	id="sidebar-modal"
+	onclick="(function(self) {
+		self.classList.remove('show');
+		document.querySelector('.kira-sidebar.show#sidebar').classList.remove('show');
+	})(this)"
+></div>
+			<div class="kira-content">
+				<div id="kira-top-header"></div>
+				<div class="kira-main-content">
+					
+<link rel="stylesheet" href="/css/kira-image.css">
+
+
+<script src="/js/kira-image.js"></script>
+
+<div class="kira-image">
+    <div class="kira-image-modal">
+        <div class="kira-image-header">
+            <div class="kira-image-counter"></div>
+            <div class="kira-image-title"></div>
+            <div class="kira-image-operation">
+                <div class="kira-image-operation-button" id="kira-image-operation-button-zoom">
+                    <i class="kirafont icon-zoom-in"></i>
+                </div>
+                <div class="kira-image-operation-button" id="kira-image-operation-button-close">
+                    <i class="kirafont icon-close"></i>
+                </div>
+            </div>
+        </div>
+        <div class="kira-image-container">
+            <div class="kira-image-prev-button-panel">
+                <div class="kira-image-exchange-button">
+                    <i class="kirafont icon-left"></i>
+                </div>
+            </div>
+            <div class="kira-image-list">
+                <div class="kira-image-prev">
+                    <img />
+                </div>
+                <div class="kira-image-now">
+                    <img />
+                </div>
+                <div class="kira-image-next">
+                    <img />
+                </div>
+            </div>
+            <div class="kira-image-next-button-panel">
+                <div class="kira-image-exchange-button">
+                    <i class="kirafont icon-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+	
+<link rel="stylesheet" href="/css/kira-code-copy.css">
+
+	
+<script src="/js/kira-code-copy.js"></script>
+
+
+<div class="kira-post">
+	<article>
+		
+		<div class="kira-post-cover">
+			<img
+				data-src="/images/cover/21.jpg"
+				data-sizes="auto"
+				alt="2026szb-clw服务器取证部分"
+				class="lazyload kira-post-cover-image disabled-kira-image"
+			/>
+			<h1>2026szb-clw服务器取证部分</h1>
+		</div>
+		
+		<div class="kira-post-meta kira-rainbow" style="margin:10px 0!important;">
+			<a><i class="kirafont icon-calendar-fill"></i>2026年11月28日</a>
+			<a><i class="kirafont icon-edit-fill"></i>3.3k 字</a>
+			<a><i class="kirafont icon-time-circle-fill"></i>大概 14 分钟</a>
+		</div>
+		<html><head></head><body><h1><span id="%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%8F%96%E8%AF%81">服务器取证</span></h1><ol>
+<li><p>三个分区搜mp4文件，手工比对，找到在：<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130152412.png"></p>
+</li>
+<li><p>父目录附近再找找，翻到stock worker目录（必要时再读README.txt），解析workbench.db文件，users表内找到用户名<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130152547.png"><br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130152805.png"></p>
+</li>
+<li><p>注意到同目录下的另外两个文件，代码太长看不懂，直接恢复出来扔给AI去理解，找到答案</p>
+</li>
+<li><p>同目录的http.log找到目标成片的下载记录<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130153114.png"></p>
+</li>
+<li><p>使用xways自带工具恢复，文件类型选择Picture，最后在分区2发现目标文件<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130174427.png"><img src="/images/%E5%8F%96%E8%AF%81/000001.png"></p>
+</li>
+<li><p>问AI comfyUI的工作流草稿目录会放在哪，所以注意到warehouse_review.json文件，然后让AI依据此文件解答，解答不出，这时就要转换思路了！！！<br>在其他分区搜索同文件名的文件，在分区4真找到了<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130203417.png"><br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130203348.png"><br>多了一个.git文件，据之用AI分析，发现最新提交前曾有一次提交被删除，其工单号可找出<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261130205150.png"></p>
+</li>
+</ol>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">理解一下AI干了什么吧：<br><br>1. 命令及输出解析<br>命令一：git reflog --all<br>含义：reflog (Reference Logs) 是 Git 用来记录本地所有分支、HEAD 指针变动历史的日志（比如提交、切换分支、重置等操作）。--all 表示查看所有引用（包括分支和所有不可达的 HEAD）的日志。<br><br>输出含义：<br><br>按时间倒序（从下往上）展示了 4 次操作记录。<br><br>2026-11-14 15:42:28：提交 b9a3546，工单号 WH-0301，初始草稿。<br><br>15:42:41：提交 29a83df，工单号 MAT-0207，加入了叠图等。<br><br>15:42:46：提交 98b97cb，工单号 WH-0314，裁掉了底部提示条。<br><br>15:46:12：9ff4384，带有 (amend) 标志，工单号 MAT-0215，整理了排版。<br><br>关键点：(amend) 表示这是一个修改（追加）提交。这意味着提交者用 MAT-0215 替换了紧挨着它的上一次提交。在正常的操作中，98b97cb (WH-0314) 这个节点应该会从当前历史中消失。<br><br>命令二：git fsck --unreachable --no-reflogs<br>含义：fsck (File System Check) 用于检查和修复 Git 仓库。--unreachable 参数专门用来寻找没有被任何分支或标签引用的“悬空对象”（Dangling objects）。<br><br>输出含义：系统找到了一个被“遗弃”的提交：98b97cba0a7a136d32db612d697560f06e04360c。<br><br>原因：当使用 git commit --amend 修改提交时，Git 并不会立刻物理删除旧提交，而是把它变成了“不可达”状态（等待垃圾回收机制清理）。因此，被改写掉的 WH-0314 提交依然存活在对象库中。<br><br>取证比对：Blob 对比<br>Blob：Git 用来存储文件内容的底层对象。每个文件的每个版本都有一个唯一的 Blob 哈希值。<br><br>对比结果：分析人员提取了被遗弃的 WH-0314 提交里的 warehouse_review.json 文件（Blob 9d635a8），与当前的 HEAD 也就是 MAT-0215 提交里的文件（Blob da914aa）进行了文本比对。<br><br>发现差异：<br><br>text<br>-        "stock/export_7310",<br>+        "stock/export_7318",<br>这表示，提交者把文件里的 export_7310（素材 7310）改成了 export_7318（素材 7318）。<br><br>2. 核心结论（这段文字到底说明了什么？）<br>结合时间线（注意看时间，前三次提交在 15:42 的 18 秒内完成，最后一次在 15:46），可以还原出以下行为轨迹：<br><br>正常工作流：在 15:42:46 时，工作人员或系统刚刚提交了 WH-0314，内容是处理了 export_7310（去掉了底部 88 像素）。<br><br>掩盖行为：4 分钟后（15:46:12），有人（或某个程序）执行了 git commit --amend。这次修改不仅改变了工单号（变成了 MAT-0215），还悄悄把处理的素材从 7310 换成了 7318。<br><br>取证意义：如果有人只查看当前的 Git 日志（git log），他只会看到 MAT-0215 的提交，完全不知道中间还有过一个处理 7310 素材的 WH-0314 提交。分析人员通过 reflog 和 fsck 揭开了被覆盖的历史，发现了 export_7310 到 export_7318 的修改痕迹。<br></code></pre></td></tr></tbody></table></figure>
+
+<p>7. </p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">补充知识：<br>物理磁盘 /dev/sda (60G)          ← VMware 提供的虚拟磁盘<br>   └─ 分区 /dev/sda3 (58G)       ← 磁盘上的分区<br>        └─ PV 物理卷              ← LVM 接管的分区<br>             └─ VG 卷组 (ubuntu-vg)   ← PV 组成的"存储池"<br>                  └─ LV 逻辑卷 (ubuntu-lv) ← 从池中切出的"可用块"<br>                       ├─ 引导块<br>                       └─ 文件系统 (ext4) ← 最上层，df -h 看到的<br>                          ├─ Superblock          ← 全局元数据<br>                          ├─ Block Group 0       ← 块组是文件系统内部划分<br>                          │    ├─ Superblock 副本<br>                          │    ├─ Group Descriptor<br>                          │    ├─ Block bitmap<br>                          │    ├─ Inode bitmap<br>                          │    ├─ Inode table<br>                          │    └─ Data blocks<br>                          ├─ Block Group 1<br>                          ├─ Block Group 2<br>                          └─ ...<br><br><br>名词解析：（https://zhuanlan.zhihu.com/p/632638835）<br>superblock，inode，block，group，group descriptor，block bitmap，inode table<br>superblock：记录整个文件系统的信息：文件系统类型、block大小、block总数、inode大小、inode总数、group的总数等等<br>icode：文件物理上的属性，包括索引节点编号、文件大小、访问权限、修改日期、数据位置等<br>group descriptor：（结构定义在include/linux/ext2_fs.h中）包括如下内容：<br>	//Structure of a blocks group descriptor<br>	struct ext2_group_desc<br>	{<br>	     __le32   bg_block_bitmap;             /* group中block bitmap所在的第一个block号 */<br>	     __le32   bg_inode_bitmap;            /* group中inode bitmap 所在的第一个block号 */<br>	     __le32   bg_inode_table;                /* group中inodes table 所在的第一个block号 */<br>	     __le16   bg_free_blocks_count;    /* group中空闲的block总数 */<br>	     __le16   bg_free_inodes_count;   /* group中空闲的inode总数*/<br>	     __le16   bg_used_dirs_count;       /* 目录数 */<br>	     __le16   bg_pad;<br>	     __le32   bg_reserved[3];<br>	};<br>block bitmap：（一个block bitmap占用一个block大小）block bitmap中每个bit表示一个对应block的占用情况，0表示对应的block为空，为1表示相应的block中存有数据。<br>inode bitmap：和block bitmap类似，innode bitmap的每个比特表示相应的inode是否被使用。<br></code></pre></td></tr></tbody></table></figure>
+
+<p>   题目要我们关注/etc/fstab，文件内也给了字段说明<br>   <code>&lt;文件系统&gt; &lt;挂载点&gt; &lt;类型&gt; &lt;选项&gt; &lt;dump&gt; &lt;pass&gt;</code></p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>file system</strong></td>
+<td>要挂载的设备</td>
+<td>可写设备路径、UUID、LABEL 等</td>
+</tr>
+<tr>
+<td><strong>mount point</strong></td>
+<td>挂载点</td>
+<td>文件系统“接入”目录树的哪个目录，如 <code>/</code>、<code>/boot</code></td>
+</tr>
+<tr>
+<td><strong>type</strong></td>
+<td>文件系统类型</td>
+<td>ext4、xfs、swap、vfat 等</td>
+</tr>
+<tr>
+<td><strong>options</strong></td>
+<td>挂载选项</td>
+<td>逗号分隔，如 rw/ro、noatime 等</td>
+</tr>
+<tr>
+<td><strong>dump</strong></td>
+<td>是否被 dump 备份工具备份</td>
+<td>几乎都填 0（已过时）</td>
+</tr>
+<tr>
+<td><strong>pass</strong></td>
+<td>开机 fsck（磁盘检查）顺序</td>
+<td><code>/</code> 必须是 1，其他文件系统 2 或 0（0=不检查）</td>
+</tr>
+<tr>
+<td>我做题时，直接用第三行字段的uuid去全磁盘搜，做法不够标准，但提供了背景知识不足时的解决方案，应该是搜到开机自检的部分了</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261201214930.png"></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>正确解法（用第二条命令）：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">blkid          # 列出所有块设备的 UUID 和类型<br>lsblk -f       # 树形显示物理硬盘 + 文件系统 + UUID + 挂载点<br>ls /dev/disk/by-id/   # 查看所有持久化链接<br></code></pre></td></tr></tbody></table></figure>
+<p>得到<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261201215553.png"><br>再次确认<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261201215657.png"><br>ftk里面也可以确认（vg-lv命名方式）<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261201220900.png"></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">那么，如何启动这个shell呢？<br>参考https://www.forensics-wiki.com/node/0197f50d-397f-78ce-b6d1-f9a48254c80f，学习如何在ftk挂载镜像到physicaldrive，然后在vmware启动虚拟机<br><br>然后，还需要绕过登录：<br>重启虚拟机。<br>在虚拟机刚出现开机画面（VMware 的 Logo 或 QEMU 的 SeaBIOS 界面）时，立刻按住 Shift 键（或连续不停地按 Esc 键）。<br>如果拦截成功，你就会看到黑白或紫底的 GRUB 菜单。<br>选中第一项按 e，找到 linux 开头的行，在末尾加上（或改成） rw init=/bin/bash，按 Ctrl+X 启动。<br><br>然后，挂载虚拟文件系统<br>mount -o remount,rw /  # 强制将根目录重新挂载为读写<br>mount --types proc /proc /proc  # 挂载进程文件系统<br>mount --rbind /sys /sys  # 挂载系统文件系统<br>mount --rbind /dev /dev  # 挂载设备文件系统<br><br>结合/etc/fstab的文件内容，AI说还要额外写<br># 挂载 boot 分区<br>mount /dev/sda2 /boot<br># 挂载那个可疑的 vsynth 分区<br>mount /dev/mapper/ubuntu--vg-vsynth--data /opt/vsynth<br></code></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">另外，为了既进入 shell 执行命令，又不破坏证据，在取证中我们应该遵循以下标准流程：<br><br>方案一：利用底层工具的“只读挂载”（针对原生启动）<br>在 GRUB 里千万不要用 rw，而是用 ro init=/bin/bash。<br>进去后，不要执行 mount -o remount,rw /。<br>此时你可以在纯只读模式下随意 cat /etc/shadow、ls、看文件内容，你的 atime 甚至都不会变（因为整个磁盘都是只读的）。<br>缺点：你无法修改密码，无法写操作。<br><br>方案二：取证师的终极武器——“写时复制”（Copy-on-Write）<br>在 QEMU 中，挂载 VMDK 时加上 -snapshot 参数。系统运行的所有修改都会写进一个临时的内存或临时文件中，关机即焚，源 VMDK 文件绝对不会变。<br>用 VMware 的话，在启动前对虚拟机打快照（Snapshot）。修改密码、破坏系统的操作都在快照上做。做完取证后，恢复到快照，原盘完好如初。<br><br>方案三：离线挂载（最安全）<br>不启动原系统，而是用一个干净的取证盘（如 CAINE）启动。<br>将 VMDK 以绝对只读（mount -o ro）的方式挂载到 /mnt/evidence。<br>你要分析，就 cat /mnt/evidence/etc/shadow，或者用工具解析；你要看 /opt/vsynth，就 mount -o ro 挂载它。<br>如果你确实需要一个环境来执行一些命令（比如用 gcc 编译个脚本），可以在自己的环境里执行，不要污染证据盘。<br></code></pre></td></tr></tbody></table></figure>
+
+<ol start="8">
+<li><p>找 nginx 站点 <code>server_name</code> 配置的域名，在如下路径</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">nginx 主配置通常是 /etc/nginx/nginx.conf，站点配置一般在：<br>/etc/nginx/conf.d/*.conf<br>/etc/nginx/sites-enabled/*<br>/etc/nginx/sites-available/*<br></code></pre></td></tr></tbody></table></figure>
+<p>确实可以逐一定位，最后在/etc/nginx/sites-enabled/wh-promo.conf找到<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261202125901.png"><br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261202130032.png"></p>
+</li>
+<li><p>定位到/var/lib/mysql/wms/outbound_order.ibd，对此数据库文件进行AI分析<br>ibd文件相当于sql文件，</p>
+</li>
+<li><p>SSH密码登录成功记录通常位于 <code>/var/log/auth.log</code>（Debian/Ubuntu）或 <code>/var/log/secure</code>（RHEL/CentOS）。将目标文件给AI提取即可得到答案</p>
+</li>
+</ol>
+<p>prompt</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">在电子取证比赛中，xways打开文件系统后，如何定位文件路径并解决以下问题？<br></code></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">结合某个恢复出的文件，回答我接下来提出的问题<br>注意把工作痕迹放在"D:\qz\X-Ways_Forensics\ccchat"，不要影响xways的环境<br>你在干嘛，我让你结合D:\qz\X-Ways_Forensics\X-Ways Forensics\新案件1\数证杯初赛服务器, P5目录下的三个文件解答题目，你翻其他分区干嘛？如果分析此三个文件后不足以解答题目，我再给你披露其他文件<br></code></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h1><span id="%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90">流量分析</span></h1><ol>
+<li>先<code>http.response.code == 302</code>查到一堆目录扫描的请求，其中一份的length有变化，定位其对应的http流，找到其登录成功的请求<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261206111739.png"></li>
+<li>同上，登录账户是<code>admin</code>，密码是<code>PageTurner2024!</code></li>
+<li>定位到上传一句话木马后的流量，然后根据 shell1.php 的木马特征（http.request.uri contains “shel1.php” &amp;&amp; http.request.method == “POST”），筛查后续连接在干嘛  <img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261206153635.png"><br>其中一段连接列出了重要目录，其中的config.php可能包含重要内容<img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261207113432.png"><br>再用http.request.uri contains “config.php”看看攻击者是否读取了重要内容，找到答案<img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261207113216.png"><ol start="4">
+<li>同上，答案是16379</li>
+</ol>
+</li>
+</ol>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">注意到题目流量包中有很多head请求在进行目录扫描，以下powershell可用于获取head请求的200响应<br># 1. 获取所有HEAD请求的流号（去重）<br>$streams = tshark -nr "D:\qz\szb2026clw\流量分析.pcapng" -Y 'http.request.method == "HEAD"' -T fields -e tcp.stream | Sort-Object -Unique<br><br># 2. 构造过滤器并筛选200响应<br>$filter = ($streams | ForEach-Object { "tcp.stream eq $_ &amp;&amp; http.response.code == 200" }) -join " || "<br><br># 3. 执行并保存结果<br>tshark -nr "D:\qz\szb2026clw\流量分析.pcapng" -Y $filter &gt; result.txt<br><br># 输出命中的包<br>Get-Content result.txt<br></code></pre></td></tr></tbody></table></figure>
+
+<p>得到</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">20517 192.168.174.133  99.091446 192.168.174.1 HTTP 208 HTTP/1.1 200 OK<br>20544 192.168.174.133  99.099738 192.168.174.1 HTTP 382 HTTP/1.1 200 OK<br>30923 192.168.174.133 103.932371 192.168.174.1 HTTP 208 HTTP/1.1 200 OK<br>30976 192.168.174.133 103.952112 192.168.174.1 HTTP 382 HTTP/1.1 200 OK<br>68349 192.168.174.133 513.900846 192.168.174.1 HTTP 208 HTTP/1.1 200 OK<br>68400 192.168.174.133 513.925854 192.168.174.1 HTTP 382 HTTP/1.1 200 OK<br>85867 192.168.174.133 557.935431 192.168.174.1 HTTP 208 HTTP/1.1 200 OK<br>85926 192.168.174.133 557.970205 192.168.174.1 HTTP 382 HTTP/1.1 200 OK<br>98185 192.168.174.133 600.519900 192.168.174.1 HTTP 208 HTTP/1.1 200 OK<br>98242 192.168.174.133 600.575951 192.168.174.1 HTTP 382 HTTP/1.1 200 OK<br>110469 192.168.174.133 618.064949 192.168.174.1 HTTP 208 HTTP/1.1 200 OK<br>110526 192.168.174.133 618.142350 192.168.174.1 HTTP 382 HTTP/1.1 200 OK<br>133649 192.168.174.133 1294.882165 192.168.174.1 HTTP 208 HTTP/1.1 200 OK<br>133706 192.168.174.133 1294.943533 192.168.174.1 HTTP 382 HTTP/1.1 200 OK<br></code></pre></td></tr></tbody></table></figure>
+
+<ol start="5">
+<li><p>同理，先<code>http.request.uri contains "shel1.php"</code>筛选出可以包，提取为new.pcapng，然后让AI分析攻击者执行过什么命令，获取到了什么信息，故落盘到了/root/.ssh/authorized_keys（这是默认的ssh公钥保存路径，可以蒙出来）<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261207154421.png"></p>
+</li>
+<li><p>经过上面的分析，知道攻击者破解密码之后进入管理员界面后，界面导航栏为：<br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261207155321.png"><br>注意到会员档案，故用<code>http.request.uri contains "member_list.php"</code> 以及<code>http.request.uri contains "cashier_list.php"</code>过滤<br>搜索所有Lv.4会员，有：<br>陆南絮、唐知许、沈砚辞、韩墨书、宋砚之、沈清禾</p>
+<p><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261207160344.png"><br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261207160324.png"><br><img src="/images/%E5%8F%96%E8%AF%81/Pasted%20image%2020261207160518.png"></p>
+</li>
+</ol>
+<!-- hexo injector body_end start -->
+<button id="color-rotate-btn" title="旋转配色"></button>
+<script>
+(function() {
+  // 原始 7 色（来自 _config.kira.yml）
+  var baseColors = [
+    [49, 174, 255],   // 1: 蓝
+    [255, 78, 106],   // 2: 粉红
+    [255, 185, 0],    // 3: 黄
+    [51, 213, 122],   // 4: 绿
+    [0, 219, 255],    // 5: 青
+    [255, 69, 0],     // 6: 红橙
+    [144, 144, 255]   // 7: 紫
+  ];
+  var rotateStep = 30;
+  var currentHue = parseInt(localStorage.getItem('kira-color-hue') || '0', 10);
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h, s, l = (max + min) / 2;
+    if (max === min) { h = s = 0; }
+    else {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+        case g: h = ((b - r) / d + 2) / 6; break;
+        case b: h = ((r - g) / d + 4) / 6; break;
+      }
+    }
+    return [h * 360, s * 100, l * 100];
+  }
+
+  function hslToRgb(h, s, l) {
+    h /= 360; s /= 100; l /= 100;
+    var r, g, b;
+    if (s === 0) { r = g = b = l; }
+    else {
+      function hue2rgb(p, q, t) {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      }
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1/3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1/3);
+    }
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+  }
+
+  function applyColors() {
+    var root = document.documentElement;
+    for (var i = 0; i < 7; i++) {
+      var hsl = rgbToHsl(baseColors[i][0], baseColors[i][1], baseColors[i][2]);
+      var newH = (hsl[0] + currentHue) % 360;
+      var rgb = hslToRgb(newH, hsl[1], hsl[2]);
+      var fg = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+      var bg = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.25)';
+      root.style.setProperty('--rainbow-fg' + (i + 1), fg);
+      root.style.setProperty('--rainbow-bg' + (i + 1), bg);
+    }
+
+    // 主题色 (color1) 旋转后同步到全局变量
+    var c1hsl = rgbToHsl(baseColors[0][0], baseColors[0][1], baseColors[0][2]);
+    var c1newH = (c1hsl[0] + currentHue) % 360;
+    var c1rgb = hslToRgb(c1newH, c1hsl[1], c1hsl[2]);
+    root.style.setProperty('--theme-color', 'rgb(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ')');
+    root.style.setProperty('--theme-bg', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.25)');
+    root.style.setProperty('--theme-bg2', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.85)');
+    root.style.setProperty('--theme-bg3', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.1)');
+    root.style.setProperty('--theme-rgb', c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2]);
+  }
+
+  document.getElementById('color-rotate-btn').addEventListener('click', function() {
+    currentHue = (currentHue + rotateStep) % 360;
+    localStorage.setItem('kira-color-hue', currentHue);
+    applyColors();
+  });
+
+  applyColors();
+})();
+</script>
+<script>
+  (function() {
+    var originalTitle = document.title;
+    var messages = [
+      '你去哪了？快回来~ (｡•́︿•̀｡)',
+      '别走嘛，再看看吧 (✿◡‿◡)',
+      '想我了吗？ (づ｡◕‿‿◕｡)づ',
+      '主人去哪里了？这里好黑呀... (qwq)',
+      '你不在，我的代码都要枯萎了... (._.)',
+      '喂！你是不是偷偷去看别的网站了？ (눈_눈)',
+      '小心我顺着网线爬过去！ (╯°Д°)╯︵ ┻━┻',
+      '这里有一只落单的看板娘，快来领走！ (・ω・)ノ',
+      'Σ(っ °Д °;)っ 网站要崩溃啦，快回来！',
+      '你不在的时候，我都在偷偷学习JS呢！ (•̀ᴗ•́)و✧',
+      '这里长草了...你还不回来除草吗？ (_)'
+    ];
+    var randomMsg = messages[Math.floor(Math.random() * messages.length)];
+
+    var returnMsgs = [
+      '刚才有没有想我呀？(ﾉ◕ヮ◕)ﾉ*:・ﾟ✧',
+      '你终于回来了！(｡♥‿♥｡)',
+      '想死你啦！快来玩~ (★ ω ★)',
+      '回来啦？我一直在等你哦 (*/ω＼*)',
+      '嘿嘿，我就知道你会回来的 (≧∇≦)ﾉ',
+      '系统提示：您的看板娘已重新连接！',
+      '你不在的时候，网页都变慢了，不信你试试？',
+    ];
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        document.title = randomMsg;
+      } else {
+        document.title = returnMsgs[Math.floor(Math.random() * returnMsgs.length)];
+        setTimeout(function() {
+          document.title = originalTitle;
+        }, 5000);
+      }
+    });
+  })();
+  </script>
+<div id="landlord">
+    <div class="message" style="opacity:0"></div>
+    <canvas id="live2d" width="280" height="250" class="live2d"></canvas>
+    <div class="hide-button">隐藏</div>
+    <div class="costume-button" id="costume-btn">换装</div>
+    <form class="costume-selector" id="costume-selector">
+        <label for="costume-number">服装</label>
+        <input id="costume-number" type="number" min="1" step="1" inputmode="numeric" aria-label="选择服装编号">
+        <span id="costume-total"></span>
+    </form>
+</div>
+<script src="https://cdn.bootcss.com/jquery/2.2.4/jquery.min.js"></script>
+<script>
+    var message_Path = '/live2d/';
+    var home_Path = 'https://burpow.xyz';
+</script>
+<script src="/live2d/js/live2d.js"></script>
+<script src="/live2d/js/message.js"></script>
+<script>
+    // 换装按钮跟随 #landlord 悬停显示/隐藏
+    $(".costume-button, .costume-selector").fadeOut(0);
+    $("#landlord").hover(
+        function() { $(".costume-button, .costume-selector").fadeIn(600); },
+        function() { $(".costume-button, .costume-selector").fadeOut(600); }
+    );
+</script>
+<script>
+(function() {
+    var modelJsonPath = '/live2d/model/tia/model.json';
+    var textures = [];
+    var storageKey = 'live2d-tia-costume-index';
+    var storedIndex = parseInt(localStorage.getItem(storageKey), 10);
+    var currentIndex = Number.isInteger(storedIndex) && storedIndex >= 0 ? storedIndex : 0;
+    var selectedIndex = currentIndex;
+
+    function applySelectedCostume(json) {
+        if (selectedIndex < 0 || selectedIndex >= json.textures.length) return json;
+
+        json.textures = [json.textures[selectedIndex]];
+        return json;
+    }
+
+    function isModelJsonUrl(url) {
+        try {
+            return new URL(url, window.location.href).pathname === modelJsonPath;
+        } catch (error) {
+            return url === modelJsonPath;
+        }
+    }
+
+    // 运行库通过 XMLHttpRequest 读取 model.json。每次仅返回当前服装纹理，
+    // 避免重新加载完整 textures 列表；请求 URL 保持不变，其他相对资源仍可正确解析。
+    var nativeOpen = XMLHttpRequest.prototype.open;
+    var nativeSend = XMLHttpRequest.prototype.send;
+    var nativeResponse = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'response');
+
+    XMLHttpRequest.prototype.open = function(method, url) {
+        this._live2dModelJson = isModelJsonUrl(url);
+        return nativeOpen.apply(this, arguments);
+    };
+
+    XMLHttpRequest.prototype.send = function() {
+        if (this._live2dModelJson && selectedIndex >= 0 && nativeResponse) {
+            var xhr = this;
+            var originalResponse = nativeResponse.get;
+            Object.defineProperty(xhr, 'response', {
+                configurable: true,
+                get: function() {
+                    var response = originalResponse.call(xhr);
+                    if (!response || xhr._live2dCostumeResponse) return response;
+
+                    try {
+                        var source = new TextDecoder('utf-8').decode(response);
+                        var json = JSON.parse(source);
+                        json = applySelectedCostume(json);
+                        xhr._live2dCostumeResponse = new TextEncoder().encode(JSON.stringify(json)).buffer;
+                        return xhr._live2dCostumeResponse;
+                    } catch (error) {
+                        return response;
+                    }
+                }
+            });
+        }
+        return nativeSend.apply(this, arguments);
+    };
+
+    // 首屏仍使用真实 model.json；若保存过选择，拦截器会先调整其 textures 顺序。
+    loadlive2d('live2d', modelJsonPath);
+
+    var selector = document.getElementById('costume-selector');
+    var numberInput = document.getElementById('costume-number');
+    var totalLabel = document.getElementById('costume-total');
+
+    function syncCostumeInput() {
+        if (!textures.length) return;
+        numberInput.max = textures.length;
+        numberInput.value = currentIndex + 1;
+        totalLabel.textContent = '/ ' + textures.length;
+    }
+
+    function selectCostume(number) {
+        if (!textures.length) return;
+
+        var parsed = Number(number);
+        if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) {
+            syncCostumeInput();
+            return;
+        }
+
+        var normalized = Math.min(Math.max(parsed, 1), textures.length);
+        var nextIndex = normalized - 1;
+        syncCostumeInput();
+        numberInput.value = normalized;
+
+        if (nextIndex === currentIndex && selectedIndex === nextIndex) return;
+
+        currentIndex = nextIndex;
+        selectedIndex = nextIndex;
+        localStorage.setItem(storageKey, String(selectedIndex));
+        loadlive2d('live2d', modelJsonPath);
+
+        if (typeof showMessage === 'function') {
+            var name = textures[currentIndex].replace('textures/', '').replace('.png', '');
+            showMessage('换装成功：' + name, 3000);
+        }
+    }
+
+    fetch(modelJsonPath)
+        .then(function(response) { return response.json(); })
+        .then(function(json) {
+            textures = json.textures || [];
+            if (currentIndex >= textures.length) {
+                currentIndex = 0;
+                selectedIndex = -1;
+                localStorage.removeItem(storageKey);
+            }
+            syncCostumeInput();
+        })
+        .catch(function() {});
+
+    document.getElementById('costume-btn').addEventListener('click', function() {
+        if (!textures.length) return;
+        selectCostume((currentIndex + 1) % textures.length + 1);
+    });
+
+    selector.addEventListener('submit', function(event) {
+        event.preventDefault();
+        selectCostume(numberInput.value);
+    });
+
+    numberInput.addEventListener('change', function() {
+        selectCostume(numberInput.value);
+    });
+})();
+</script>
+<!-- hexo injector body_end end --></body></html>
+	</article>
+
+	 
+    <div class="kira-post-copyright">
+        <strong>本文作者：</strong>burpow<br>
+        <strong>本文链接：</strong><a href="https://burpow.xyz/2026/11/28/%E5%8F%96%E8%AF%81/2026szb-clw/" title="https:&#x2F;&#x2F;burpow.xyz&#x2F;2026&#x2F;11&#x2F;28&#x2F;取证&#x2F;2026szb-clw&#x2F;" target="_blank" rel="noopener">https:&#x2F;&#x2F;burpow.xyz&#x2F;2026&#x2F;11&#x2F;28&#x2F;取证&#x2F;2026szb-clw&#x2F;</a><br>
+        
+            <strong>版权声明：</strong>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/cn/deed.zh" target="_blank">CC BY-NC-SA 3.0 CN</a> 协议进行许可
+        
+    </div>
+
+  
+	<div class="kira-post-nav">
+		<nav class="post-nav">
+			
+		</nav>
+	</div>
+	
+	<div class="kira-post-meta kira-rainbow">
+		
+		
+			<a class="kirafont icon-tag-fill -none-link" href="/tags/%E5%8F%96%E8%AF%81/" rel="tag">取证</a>
+		
+	</div>
+	
+	<div class="kira-post-footer">
+		
+
+		
+	</div>
+	
+</div>
+
+				</div>
+			</div>
+			<div class="kira-right-column">
+	<a onclick="document.querySelector('#kira-top-header').scrollIntoView({behavior: 'smooth'});" class="kira-backtotop" aria-label="回到顶部" title="回到顶部">
+		<button class="mdui-fab mdui-ripple">
+			<i class="kirafont icon-caret-up"></i>
+		</button>
+	</a>
+</div>
+
+		</div>
+	</body>
+</html>
