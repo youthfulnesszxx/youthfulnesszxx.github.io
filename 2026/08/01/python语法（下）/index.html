@@ -206,7 +206,370 @@ article h2::after { background: var(--theme-color) !important; }
 }
 #color-rotate-btn:hover { opacity: 1; }
 </style>
-<link rel="stylesheet" href="/live2d/css/live2d.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+<link rel="stylesheet" href="/live2d/css/live2d.css">
+<style>
+article .mermaid {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  text-align: center;
+  background: transparent;
+}
+article .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+</style>
+<script src="/js/mermaid.min.js" defer></script>
+<script>
+(function () {
+  function init() {
+    if (!window.mermaid) return;
+    var codes = document.querySelectorAll('article pre > code.mermaid, article pre > code.language-mermaid');
+    for (var i = 0; i < codes.length; i++) {
+      var code = codes[i];
+      var pre = code.parentNode;
+      var div = document.createElement('div');
+      div.className = 'mermaid';
+      div.textContent = code.textContent;
+      if (pre && pre.parentNode) pre.parentNode.replaceChild(div, pre);
+    }
+    var nodes = document.querySelectorAll('article .mermaid');
+    if (!nodes.length) return;
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true },
+      sequence: { useMaxWidth: true }
+    });
+    window.mermaid.run({ nodes: Array.prototype.slice.call(nodes) });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style>
+article .kira-obsidian-comment {
+  color: #8b929a;
+  background: rgba(140, 146, 154, 0.1);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 0.94em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+article .kira-obsidian-comment code {
+  color: #8b929a !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+</style>
+
+<style>
+/* Chromium / Edge / Safari：用自定义伪元素滚动条 */
+html {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+html::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--theme-color, rgb(49, 174, 255));
+  background-clip: content-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  opacity: 0.85;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-color, rgb(49, 174, 255));
+}
+
+/* Firefox：标准属性（避免覆盖 Chromium 的自定义滚动条样式） */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-color, rgb(49, 174, 255)) rgba(0, 0, 0, 0.06);
+  }
+}
+</style>
+
+<style>
+/* === 文章大纲侧边栏 === */
+#kira-toc {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  pointer-events: auto;
+  font-family: microsoft yahei;
+}
+
+.kira-toc-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 130px);
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 13px;
+  box-shadow: 0 4px 18px rgba(138, 151, 174, 0.28);
+  overflow: hidden;
+}
+
+.kira-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.kira-toc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3d4248;
+  letter-spacing: 0.5px;
+}
+
+.kira-toc-title i {
+  font-size: 17px;
+  color: var(--theme-color, rgb(49, 174, 255));
+}
+
+.kira-toc-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kira-toc-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #555;
+}
+
+.kira-toc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 0 10px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar {
+  display: block;
+  width: 5px;
+}
+
+.kira-toc-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 3px;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-bg2, rgba(49, 174, 255, 0.85));
+}
+
+.kira-toc-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kira-toc-item:first-child {
+  margin-top: 0;
+}
+
+.kira-toc-link {
+  display: block;
+  position: relative;
+  padding: 6px 12px 6px 16px;
+  border-left: 2px solid transparent;
+  color: #6b7178;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+  text-decoration: none !important;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.kira-toc-link:hover {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.kira-toc-level-1 .kira-toc-link {
+  padding-left: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #444a51;
+}
+
+.kira-toc-level-2 .kira-toc-link {
+  padding-left: 28px;
+}
+
+.kira-toc-level-3 .kira-toc-link {
+  padding-left: 40px;
+  font-size: 12.5px;
+}
+
+.kira-toc-level-4 .kira-toc-link {
+  padding-left: 52px;
+  font-size: 12px;
+}
+
+.kira-toc-item.kira-toc-level-1:not(:first-child) {
+  margin-top: 6px;
+}
+
+.kira-toc-item.active > .kira-toc-link {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: var(--theme-bg3, rgba(49, 174, 255, 0.1));
+  border-left-color: var(--theme-color, rgb(49, 174, 255));
+  font-weight: 600;
+}
+
+.kira-toc-toggle {
+  display: none;
+}
+
+/* 点击跳转时给标题留一点上方空隙 */
+article h1 > span[id],
+article h2 > span[id],
+article h3 > span[id],
+article h4 > span[id],
+article h1[id],
+article h2[id],
+article h3[id],
+article h4[id] {
+  scroll-margin-top: 20px;
+}
+
+/* 宽屏：右侧栏加宽，大纲卡片常驻 */
+@media (min-width: 1366px) {
+  body.kira-toc-ready .kira-right-column {
+    width: 236px;
+    padding: 16px 8px 0;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+
+  body.kira-toc-ready .kira-right-column .kira-backtotop {
+    align-self: center;
+  }
+
+  body.kira-toc-ready .kira-toc-close {
+    display: none;
+  }
+}
+
+/* 窄屏：右侧栏保留原宽度，用按钮展开浮层 */
+@media (max-width: 1365px) {
+  #kira-toc {
+    width: auto;
+    align-items: center;
+  }
+
+  .kira-toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.78);
+    color: #555;
+    box-shadow: 0 2px 10px rgba(138, 151, 174, 0.35);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.3s ease;
+  }
+
+  .kira-toc-toggle:hover {
+    background-color: #fff;
+    color: var(--theme-color, rgb(49, 174, 255));
+  }
+
+  .kira-toc-toggle i {
+    font-size: 20px;
+  }
+
+  .kira-toc-panel {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    width: 236px;
+    max-width: calc(100vw - 110px);
+    max-height: min(70vh, calc(100vh - 120px));
+    z-index: 9990;
+    transform: translateY(-50%) translateX(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+  }
+
+  body.kira-toc-open .kira-toc-panel {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .kira-toc-close {
+    display: inline-flex;
+  }
+}
+
+@media print {
+  #kira-toc {
+    display: none !important;
+  }
+}
+</style>
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
 
 	<body>
 		<div
@@ -239,8 +602,8 @@ article h2::after { background: var(--theme-color) !important; }
 		</a>
 	</div>
 	<div class="kira-count">
-		<div><span>文章</span>21</div>
-		<div><span>标签</span>4</div>
+		<div><span>文章</span>22</div>
+		<div><span>标签</span>6</div>
 		<div><span>分类</span>0</div>
 	</div>
 	<div class="kira-list">
@@ -384,7 +747,7 @@ article h2::after { background: var(--theme-color) !important; }
 			
 	<div class="kira-widget-wrap">
 		<div id="randomtagcloud" class="kira-widget tagcloud kira-rainbow">
-			<a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/python%E8%8F%9C%E9%B8%9F/" style="font-size: 20px;">python菜鸟</a> <a href="/tags/%E5%8F%96%E8%AF%81/" style="font-size: 15px;">取证</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a>
+			<a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/OAuth/" style="font-size: 10px;">OAuth</a> <a href="/tags/python%E8%8F%9C%E9%B8%9F/" style="font-size: 20px;">python菜鸟</a> <a href="/tags/%E5%8F%96%E8%AF%81/" style="font-size: 15px;">取证</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 10px;">网络安全</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a>
 		</div>
 		
 	</div>
@@ -397,7 +760,7 @@ article h2::after { background: var(--theme-color) !important; }
 			文章归档
 		</h3>
 		<div class="kira-widget">
-			<ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/">2026</a><span class="archive-list-count">21</span></li></ul>
+			<ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/">2026</a><span class="archive-list-count">22</span></li></ul>
 		</div>
 	</div>
 
@@ -778,17 +1141,17 @@ article h2::after { background: var(--theme-color) !important; }
 <h2><span id="%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F%E7%BE%8E%E5%8C%96">输出格式美化</span></h2><p><strong>str.rjust() 的基本使用</strong><br>它可以将字符串靠右, 并在左边填充空格。</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs python">&gt;&gt;&gt;&nbsp;<span class="hljs-keyword">for</span>&nbsp;x&nbsp;<span class="hljs-keyword">in</span>&nbsp;<span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>,&nbsp;<span class="hljs-number">6</span>):  <br><span class="hljs-meta">... </span>&nbsp; &nbsp;&nbsp;<span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(x).rjust(<span class="hljs-number">2</span>),&nbsp;<span class="hljs-built_in">repr</span>(x*x).rjust(<span class="hljs-number">3</span>),&nbsp;end=<span class="hljs-string">' '</span>)  <br><span class="hljs-meta">... </span>&nbsp; &nbsp;&nbsp;<span class="hljs-comment"># 注意前一行 'end' 的使用  </span><br><span class="hljs-meta">... </span>&nbsp; &nbsp;&nbsp;<span class="hljs-built_in">print</span>(<span class="hljs-built_in">repr</span>(x*x*x).rjust(<span class="hljs-number">4</span>))  <br><span class="hljs-meta">... </span> <br>&nbsp;<span class="hljs-number">1</span>&nbsp;&nbsp;&nbsp;<span class="hljs-number">1</span>&nbsp;&nbsp; &nbsp;<span class="hljs-number">1</span>  <br>&nbsp;<span class="hljs-number">2</span>&nbsp;&nbsp;&nbsp;<span class="hljs-number">4</span>&nbsp;&nbsp; &nbsp;<span class="hljs-number">8</span>  <br>&nbsp;<span class="hljs-number">3</span>&nbsp;&nbsp;&nbsp;<span class="hljs-number">9</span>&nbsp;&nbsp;&nbsp;<span class="hljs-number">27</span>  <br>&nbsp;<span class="hljs-number">4</span>&nbsp;&nbsp;<span class="hljs-number">16</span>&nbsp;&nbsp;&nbsp;<span class="hljs-number">64</span>  <br>&nbsp;<span class="hljs-number">5</span>&nbsp;&nbsp;<span class="hljs-number">25</span>&nbsp;&nbsp;<span class="hljs-number">125</span><br></code></pre></td></tr></tbody></table></figure>
 <p>还有类似的方法, 如 ljust() 和 center()。</p>
-<p><strong>str.format() 的基本使用</strong><br>%%当然，还有%法和f-string法%%<br>括号及其里面的字符 (称作格式化字段) 将会被 format() 中的参数替换。<br>在括号中的数字用于指向传入对象在 format() 中的位置</p>
+<p><strong>str.format() 的基本使用</strong><br><span class="kira-obsidian-comment">当然，还有%法和f-string法</span><br>括号及其里面的字符 (称作格式化字段) 将会被 format() 中的参数替换。<br>在括号中的数字用于指向传入对象在 format() 中的位置</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-built_in">print</span>(<span class="hljs-string">'站点列表 {0}, {1}, 和 {other}。'</span>.<span class="hljs-built_in">format</span>(<span class="hljs-string">'Google'</span>, <span class="hljs-string">'Runoob'</span>, other=<span class="hljs-string">'Taobao'</span>))<br>站点列表 Google, Runoob, 和 Taobao。<br></code></pre></td></tr></tbody></table></figure>
 
 <p>可选项<code>:</code>使用示例：<code>{0:.3f}</code></p>
 <h1><span id="python%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C">Python文件操作</span></h1><h2><span id="%E6%96%87%E4%BB%B6%E8%B7%AF%E5%BE%84">文件路径</span></h2><p>linux/<br>windows<br><img src="/images/python菜鸟/png/Pasted image 20260116205554.png"></p>
-<h2><span id="%E8%AF%BB%E5%86%99%E6%96%87%E4%BB%B6">读写文件</span></h2><p>%%003%%<br><img src="/images/python菜鸟/png/Pasted image 20260116210011.png"></p>
+<h2><span id="%E8%AF%BB%E5%86%99%E6%96%87%E4%BB%B6">读写文件</span></h2><p><span class="kira-obsidian-comment">003</span><br><img src="/images/python菜鸟/png/Pasted image 20260116210011.png"></p>
 <p>如：</p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">f=open("{路径名}","r/w")<br>print(f.read())<br>f.close()<br></code></pre></td></tr></tbody></table></figure>
 <p>或者用with方法：</p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">with open(" ./data.txt") as f: <br>	print(f. read())<br></code></pre></td></tr></tbody></table></figure>
-<p>完整示例：%%模式有<a href="%7C%E6%A8%A1%E5%BC%8F%7Cr%7Cr+%7Cw%7Cw+%7Ca%7Ca+%7C">^2</a>rwa%%</p>
+<p>完整示例：<span class="kira-obsidian-comment">模式有<a href="%7C%E6%A8%A1%E5%BC%8F%7Cr%7Cr+%7Cw%7Cw+%7Ca%7Ca+%7C">^2</a>rwa</span></p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">with open("./poem.txt","w+") as f:  # w+支持读，写，创建新文件<br>    f.write("wa\nwa\nwa\n")<br>    f.write("pa\npa")   # 也可以再写出一行，以"a"模式<br>    f.seek(0)   # 将文件指针移回开头<br>    print(f.read())<br></code></pre></td></tr></tbody></table></figure>
 
 <h1><span id="python3-os-%E6%96%87%E4%BB%B6%E7%9B%AE%E5%BD%95%E6%96%B9%E6%B3%95">Python3 OS 文件/目录方法</span></h1><p>通过&nbsp;<code>os</code>&nbsp;模块，你可以执行文件操作、目录操作、环境变量管理、进程管理等任务。</p>
@@ -810,13 +1173,13 @@ article h2::after { background: var(--theme-color) !important; }
 <li><strong>对象:</strong> 通过类定义的数据结构实例。对象包括两个数据成员（类变量和实例变量）和方法。</li>
 </ul>
 <h2><span id="%E7%AE%80%E8%BF%B0">简述：</span></h2><p><strong>类</strong>是模板，<strong>对象</strong>是实例，<strong>方法</strong>是放在类里面的函数<br>都有<strong>属性</strong>，且可以区分来自不同对象的属性，属性可以被方法直接获取（不用作为参数）<br>特点：封装，继承，多态</p>
-<h2><span id="%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95">基本语法</span></h2><p>%%001%%<br>定义属性，定义方法，创建对象，调用属性，调用方法</p>
+<h2><span id="%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95">基本语法</span></h2><p><span class="kira-obsidian-comment">001</span><br>定义属性，定义方法，创建对象，调用属性，调用方法</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Student</span>:<br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self,name,<span class="hljs-built_in">id</span>,yw,sx,yy</span>):<br>        <span class="hljs-variable language_">self</span>.name=name<br>        <span class="hljs-variable language_">self</span>.<span class="hljs-built_in">id</span>=<span class="hljs-built_in">id</span><br>        <span class="hljs-variable language_">self</span>.yw=yw<br>        <span class="hljs-variable language_">self</span>.sx=sx<br>        <span class="hljs-variable language_">self</span>.yy=yy<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">caculate_all</span>(<span class="hljs-params">self</span>):<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f"总成绩为：<span class="hljs-subst">{self.yw+self.sx+self.yy}</span>"</span>)<br><br>zhangsan=Student(<span class="hljs-string">"张三"</span>,<span class="hljs-number">202510</span>,<span class="hljs-number">110</span>,<span class="hljs-number">120</span>,<span class="hljs-number">130</span>)<br><span class="hljs-built_in">print</span>(zhangsan.<span class="hljs-built_in">id</span>)<br>zhangsan.caculate_all() <br></code></pre></td></tr></tbody></table></figure>
 
-<h2><span id="%E7%BB%A7%E6%89%BF%E7%88%B6%E5%AD%90%E7%B1%BB">继承（父子类）</span></h2><p>%%002%%</p>
+<h2><span id="%E7%BB%A7%E6%89%BF%E7%88%B6%E5%AD%90%E7%B1%BB">继承（父子类）</span></h2><p><span class="kira-obsidian-comment">002</span></p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">yuangong</span>:<br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self,name,<span class="hljs-built_in">id</span></span>):<br>        <span class="hljs-variable language_">self</span>.name=name<br>        <span class="hljs-variable language_">self</span>.<span class="hljs-built_in">id</span>=<span class="hljs-built_in">id</span><br>        <span class="hljs-variable language_">self</span>.work_city=<span class="hljs-string">"zhongshan"</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">print_info</span>(<span class="hljs-params">self</span>):<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f"员工姓名：<span class="hljs-subst">{self.name}</span>,id:<span class="hljs-subst">{self.<span class="hljs-built_in">id</span>}</span>,city:<span class="hljs-subst">{self.work_city}</span>"</span>)<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">quanzhi</span>(<span class="hljs-title class_ inherited__">yuangong</span>):<br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, name, <span class="hljs-built_in">id</span>, yx</span>):<br>        <span class="hljs-built_in">super</span>().__init__(name, <span class="hljs-built_in">id</span>)  <span class="hljs-comment"># 继承父类的属性，少写两行self.name=name，self.id=id | super()表示父类</span><br>        <span class="hljs-variable language_">self</span>.yx=yx<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">salary_count</span>(<span class="hljs-params">self</span>):<br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.yx<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">jianzhi</span>(<span class="hljs-title class_ inherited__">yuangong</span>):<br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, name, <span class="hljs-built_in">id</span>,rx,days</span>):<br>        <span class="hljs-built_in">super</span>().__init__(name, <span class="hljs-built_in">id</span>)<br>        <span class="hljs-variable language_">self</span>.rx=rx<br>        <span class="hljs-variable language_">self</span>.days=days<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">salary_count</span>(<span class="hljs-params">self</span>):<br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.rx*<span class="hljs-variable language_">self</span>.days<br>    <br>zhangsan=quanzhi(<span class="hljs-string">"张三"</span>,<span class="hljs-number">202510</span>,<span class="hljs-number">6000</span>)  <span class="hljs-comment"># 同名时优先用子类的属性/方法</span><br>lisi=jianzhi(<span class="hljs-string">"李四"</span>,<span class="hljs-number">202511</span>,<span class="hljs-number">180</span>,<span class="hljs-number">15</span>)<br>zhangsan.print_info()   <span class="hljs-comment"># 继承父类的方法 | 点表示法调用格式：对象.属性/方法</span><br>lisi.print_info()<br><span class="hljs-built_in">print</span>(zhangsan.salary_count())<br><span class="hljs-built_in">print</span>(lisi.salary_count())<br><span class="hljs-built_in">print</span>(zhangsan.<span class="hljs-built_in">id</span>)<br></code></pre></td></tr></tbody></table></figure>
 
-<h1><span id="python%E6%B5%8B%E8%AF%95%E6%A8%A1%E5%9D%97unittest">python测试模块：unittest</span></h1><p>%%004%%<br><img src="/images/python菜鸟/png/Pasted image 20260118104045.png"></p>
+<h1><span id="python%E6%B5%8B%E8%AF%95%E6%A8%A1%E5%9D%97unittest">python测试模块：unittest</span></h1><p><span class="kira-obsidian-comment">004</span><br><img src="/images/python菜鸟/png/Pasted image 20260118104045.png"></p>
 <p>再在终端运行<code>python -m unittest</code></p>
 <p>测试代码：（”test_”开头的文件名）</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> unittest:<br><span class="hljs-keyword">from</span> {同目录下被测试文件名} <span class="hljs-keyword">import</span> {被测试文件类名}<br><br><span class="hljs-keyword">class</span> {自定义类名} (unittest.TestCase):<br>	<span class="hljs-keyword">def</span> <span class="hljs-title function_">setUp</span>(<span class="hljs-params">self</span>):<br>		<span class="hljs-variable language_">self</span>.{自定义属性}={被测试文件类名}({被传入的数据})  <span class="hljs-comment"># 该方法设置原文件的默认属性</span><br><br>	<span class="hljs-keyword">def</span> {<span class="hljs-string">"test_"</span>开头的方法名} (<span class="hljs-variable language_">self</span>):<br>		<span class="hljs-variable language_">self</span>.{assertEqual等}(参数<span class="hljs-number">1</span>,参数<span class="hljs-number">2</span>) <span class="hljs-comment"># my_adder(3,5),8</span><br>		<br>	<span class="hljs-keyword">def</span>...<br></code></pre></td></tr></tbody></table></figure>
@@ -827,7 +1190,7 @@ article h2::after { background: var(--theme-color) !important; }
 <h2><span id="%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84">目录结构</span></h2><p>创建.venv后的目录结构</p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">.venv/<br>├── bin/            # 在 Unix/Linux 系统上<br>│   ├── activate    # 激活脚本<br>│   ├── python      # 环境 Python 解释器<br>│   └── pip         # 环境的 pip<br>├── Scripts/        # 在 Windows 系统上<br>│   ├── activate    # 激活脚本<br>│   ├── python.exe  # 环境 Python 解释器<br>│   └── pip.exe     # 环境的 pip<br>└── Lib/            # 安装的第三方库<br></code></pre></td></tr></tbody></table></figure>
 
-<h2><span id="%E4%BD%BF%E7%94%A8%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83">使用虚拟环境</span></h2><p>%%记得激活与退出%%</p>
+<h2><span id="%E4%BD%BF%E7%94%A8%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83">使用虚拟环境</span></h2><p><span class="kira-obsidian-comment">记得激活与退出</span></p>
 <h3><span id="%E5%AE%89%E8%A3%85%E5%8C%85">安装包</span></h3><p>在激活的环境中，使用 pip 安装的包只会影响当前环境：</p>
 <figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">pip install package_name<br></code></pre></td></tr></tbody></table></figure>
 <p>例如：</p>
@@ -840,7 +1203,7 @@ article h2::after { background: var(--theme-color) !important; }
 <figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">Django==3.2.12<br>requests==2.26.0<br>pandas==1.3.3<br></code></pre></td></tr></tbody></table></figure>
 <h3><span id="%E4%BB%8E%E6%96%87%E4%BB%B6%E5%AE%89%E8%A3%85%E4%BE%9D%E8%B5%96">从文件安装依赖</span></h3><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs plaintext">(.venv) pip install -r requirements.txt<br></code></pre></td></tr></tbody></table></figure>
 
-<h1><span id="python-%E7%B1%BB%E5%9E%8B%E6%B3%A8%E8%A7%A3type-hints">Python 类型注解（Type Hints）</span></h1><p>%%也可以使用typing 模块%%</p>
+<h1><span id="python-%E7%B1%BB%E5%9E%8B%E6%B3%A8%E8%A7%A3type-hints">Python 类型注解（Type Hints）</span></h1><p><span class="kira-obsidian-comment">也可以使用typing 模块</span></p>
 <h2><span id="%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95">基础语法</span></h2><h3><span id="%E5%8F%98%E9%87%8F%E6%B3%A8%E8%A7%A3">变量注解</span></h3><p>从 Python 3.6 开始，你可以直接为变量添加类型注解：</p>
 <figure class="highlight python"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 没有类型注解的代码  </span><br>name&nbsp;=&nbsp;<span class="hljs-string">"Alice"</span>  <br>age&nbsp;=&nbsp;<span class="hljs-number">30</span>  <br>is_student&nbsp;=&nbsp;<span class="hljs-literal">False</span>  <br>scores&nbsp;=&nbsp;[<span class="hljs-number">95</span>,&nbsp;<span class="hljs-number">88</span>,&nbsp;<span class="hljs-number">91</span>]  <br>  <br><span class="hljs-comment"># 有类型注解的代码  </span><br>name:&nbsp;<span class="hljs-built_in">str</span>&nbsp;=&nbsp;<span class="hljs-string">"Alice"</span>&nbsp;&nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-comment"># 注解为字符串 (str)  </span><br>age:&nbsp;<span class="hljs-built_in">int</span>&nbsp;=&nbsp;<span class="hljs-number">30</span>&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-comment"># 注解为整数 (int)  </span><br>is_student:&nbsp;<span class="hljs-built_in">bool</span>&nbsp;=&nbsp;<span class="hljs-literal">False</span>&nbsp;&nbsp;<span class="hljs-comment"># 注解为布尔值 (bool)  </span><br>scores:&nbsp;<span class="hljs-built_in">list</span>&nbsp;=&nbsp;[<span class="hljs-number">95</span>,&nbsp;<span class="hljs-number">88</span>,&nbsp;<span class="hljs-number">91</span>]&nbsp;<span class="hljs-comment"># 注解为列表 (list)  </span><br></code></pre></td></tr></tbody></table></figure>
 
@@ -1113,6 +1476,207 @@ article h2::after { background: var(--theme-color) !important; }
     numberInput.addEventListener('change', function() {
         selectCostume(numberInput.value);
     });
+})();
+</script>
+
+<script>
+(function () {
+  function buildToc() {
+    var post = document.querySelector('.kira-main-content > .kira-post');
+    if (!post) return;
+    var article = post.querySelector('article');
+    var rightColumn = document.querySelector('.kira-right-column');
+    if (!article || !rightColumn) return;
+
+    // 收集正文标题：kira-toc 给标题内部套了 <span id="...">，优先用它作锚点
+    var nodes = article.querySelectorAll('h1, h2, h3, h4');
+    var headings = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var h = nodes[i];
+      if (h.closest('.kira-post-cover')) continue;
+      if (h.closest('figure.highlight')) continue;
+      var target = h.querySelector('span[id]') || (h.id ? h : null);
+      if (!target) continue;
+      var text = h.textContent.replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      headings.push({
+        el: h,
+        target: target,
+        text: text,
+        level: parseInt(h.tagName.charAt(1), 10)
+      });
+    }
+    if (headings.length < 2) return;
+
+    // 以正文里最高级的标题作为缩进基准，避免 h2/h3 文章整体缩进过深
+    var minLevel = 6;
+    for (var j = 0; j < headings.length; j++) {
+      if (headings[j].level < minLevel) minLevel = headings[j].level;
+    }
+
+    var aside = document.createElement('aside');
+    aside.id = 'kira-toc';
+    aside.className = 'kira-toc';
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'kira-toc-toggle';
+    toggle.title = '文章大纲';
+    toggle.setAttribute('aria-label', '展开文章大纲');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<i class="kirafont icon-unordered-list"></i>';
+    aside.appendChild(toggle);
+
+    var panel = document.createElement('nav');
+    panel.className = 'kira-toc-panel';
+    panel.setAttribute('aria-label', '文章大纲');
+
+    var header = document.createElement('div');
+    header.className = 'kira-toc-header';
+    var title = document.createElement('span');
+    title.className = 'kira-toc-title';
+    title.innerHTML = '<i class="kirafont icon-unordered-list"></i>文章大纲';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kira-toc-close';
+    closeBtn.setAttribute('aria-label', '收起文章大纲');
+    closeBtn.innerHTML = '<i class="kirafont icon-close"></i>';
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    panel.appendChild(header);
+
+    var list = document.createElement('ul');
+    list.className = 'kira-toc-list';
+
+    var items = [];
+    headings.forEach(function (item, index) {
+      var li = document.createElement('li');
+      li.className = 'kira-toc-item kira-toc-level-' + (item.level - minLevel + 1);
+      var a = document.createElement('a');
+      a.className = 'kira-toc-link';
+      a.href = '#' + item.target.id;
+      a.textContent = item.text;
+      a.title = item.text;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        goTo(index);
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+      items.push({ li: li, link: a, heading: item });
+    });
+
+    panel.appendChild(list);
+    aside.appendChild(panel);
+    rightColumn.insertBefore(aside, rightColumn.firstChild);
+    document.body.classList.add('kira-toc-ready');
+
+    var activeIndex = -1;
+
+    function scrollItemIntoView(index) {
+      var listRect = list.getBoundingClientRect();
+      if (!listRect.height) return;
+      var itemRect = items[index].li.getBoundingClientRect();
+      if (itemRect.top < listRect.top) {
+        list.scrollTop -= listRect.top - itemRect.top + 12;
+      } else if (itemRect.bottom > listRect.bottom) {
+        list.scrollTop += itemRect.bottom - listRect.bottom + 12;
+      }
+    }
+
+    function setActive(index) {
+      if (index === activeIndex || index < 0 || index >= items.length) return;
+      if (activeIndex >= 0) items[activeIndex].li.classList.remove('active');
+      activeIndex = index;
+      items[index].li.classList.add('active');
+      scrollItemIntoView(index);
+    }
+
+    function updateActive() {
+      var offset = 140;
+      var current = 0;
+      var scrollingEl = document.scrollingElement || document.documentElement;
+      var atBottom =
+        window.innerHeight + (window.pageYOffset || scrollingEl.scrollTop || 0) >=
+        scrollingEl.scrollHeight - 2;
+      if (atBottom) {
+        current = items.length - 1;
+      } else {
+        for (var k = 0; k < items.length; k++) {
+          var rect = items[k].heading.target.getBoundingClientRect();
+          if (rect.top - offset <= 0) {
+            current = k;
+          } else {
+            break;
+          }
+        }
+      }
+      setActive(current);
+    }
+
+    function isOverlay() {
+      return window.matchMedia('(max-width: 1365px)').matches;
+    }
+
+    function setOpen(open) {
+      document.body.classList.toggle('kira-toc-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function goTo(index) {
+      items[index].heading.target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+      setActive(index);
+      if (isOverlay()) setOpen(false);
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!document.body.classList.contains('kira-toc-open'));
+    });
+    closeBtn.addEventListener('click', function () {
+      setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.keyCode === 27) setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!isOverlay()) return;
+      if (!document.body.classList.contains('kira-toc-open')) return;
+      if (aside.contains(e.target)) return;
+      setOpen(false);
+    });
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        updateActive();
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener(
+      'scroll',
+      function (e) {
+        if (aside.contains(e.target)) return;
+        onScroll();
+      },
+      true
+    );
+
+    updateActive();
+    window.addEventListener('load', updateActive);
+    setTimeout(updateActive, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildToc);
+  } else {
+    buildToc();
+  }
 })();
 </script>
 <script>

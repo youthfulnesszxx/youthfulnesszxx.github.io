@@ -1,0 +1,3370 @@
+<!DOCTYPE html>
+<html 
+	lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		
+<link rel="stylesheet" href="/css/layout.css">
+
+		
+		<title> 从零推导 OAuth 2.0：一场授权与安全的攻防演进 -  爆米花苞の小窝</title>
+		<!-- <link rel="stylesheet" href="https://unpkg.com/mdui@1.0.2/dist/css/mdui.min.css" /> -->
+		<!-- <script src="https://unpkg.com/mdui@1.0.2/dist/js/mdui.min.js"></script> -->
+		
+<link rel="stylesheet" href="/lib/mdui/mdui.min.css">
+
+		
+<script src="/lib/mdui/mdui.min.js"></script>
+
+		<!-- lazyload -->
+		
+<script src="/lib/lazysizes.js"></script>
+
+		<!-- smooth-scrolling -->
+		
+<script src="/lib/smooth-scrolling.js"></script>
+
+		<!-- highlight -->
+		
+<link rel="stylesheet" href="/lib/highlight/atom-one-dark.min.css">
+
+		
+<script src="/lib/highlight/highlight.min.js"></script>
+
+		<!-- 预置 kiraicon -->
+		
+<link rel="stylesheet" href="/lib/iconfont/iconfont.css">
+
+		
+		<link
+			rel="shortcut icon"
+			href="/images/favicon.jpg"
+			type="image/png"
+		/>
+		
+<link rel="stylesheet" href="/deps/css/APlayer.min.css">
+
+		
+		
+<script src="/deps/js/APlayer.min.js"></script>
+<script src="/deps/js/Meting.min.js"></script>
+
+	<!-- hexo injector head_end start -->
+<style>
+/* 折行后不再需要横向滚动 */
+article .highlight {
+  overflow-x: hidden !important;
+}
+/* 改写后隐藏原来的行号列与表格布局 */
+article .highlight.hl-rewritten td.gutter {
+  display: none !important;
+}
+article .highlight.hl-rewritten td.code {
+  display: block !important;
+  width: 100% !important;
+}
+article .highlight.hl-rewritten td.code pre {
+  white-space: normal !important;
+  overflow: visible !important;
+  padding: 0 6px 0 0 !important;
+}
+article .highlight.hl-rewritten td.code pre code {
+  display: block !important;
+  white-space: normal !important;
+  counter-reset: hl-line;
+}
+/* 每一行：块级、可折行、左侧留出行号宽度 */
+article .highlight .hl-line {
+  position: relative;
+  padding-left: 1.8em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-height: 1.3em;
+  counter-increment: hl-line;
+}
+/* 行号：只出现在逻辑行开头，续行自然没有 */
+article .highlight .hl-line::before {
+  content: counter(hl-line);
+  position: absolute;
+  left: 0;
+  width: 1.2em;
+  text-align: right;
+  color: rgba(171, 178, 191, 0.5);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 供复制按钮识别换行的隐藏 <br> */
+article .highlight .hl-cbr {
+  display: none;
+}
+</style>
+<script>
+(function () {
+  function rewrite(fig) {
+    if (fig.classList.contains('hl-rewritten')) return;
+    var code = fig.querySelector('td.code pre code');
+    if (!code) return;
+
+    var lines = code.innerHTML.split(/<br\s*\/?>/i);
+    // 代码块末尾通常有一个 <br>，split 后多出一个空串
+    if (lines.length && lines[lines.length - 1] === '') lines.pop();
+    if (!lines.length) return;
+
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      out.push('<div class="hl-line">' + lines[i] + '<br class="hl-cbr"></div>');
+    }
+    code.innerHTML = out.join('');
+    fig.classList.add('hl-rewritten');
+  }
+
+  function init() {
+    var blocks = document.querySelectorAll('figure.highlight');
+    for (var i = 0; i < blocks.length; i++) rewrite(blocks[i]);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style>
+/* === 主题色 (color1) 覆盖：侧边栏、文章页、全局 === */
+
+/* 侧边栏头像光晕 */
+.kira-sidebar .kira-avatar { box-shadow: 0 0 2rem var(--theme-bg) !important; }
+/* 侧边栏四个菜单按钮（选中态 + 悬停态） */
+.kira-list-item.true { background: var(--theme-color) !important; box-shadow: 0 2px 12px var(--theme-color) !important; }
+.kira-list-item:hover { background-color: rgba(0, 0, 0, 0.08) !important; }
+/* 侧边栏彩色滚动条 */
+.kira-sidebar scrollbar::-webkit-scrollbar-thumb { background: var(--theme-color) !important; }
+/* 侧边栏小部件标题圆点 */
+.kira-sidebar .kira-widget-title::before { background: var(--theme-color) !important; }
+/* 侧边栏导航链接悬停 */
+.kira-sidebar .kira-widget-wrap .kira-widget .category-list a:hover,
+.kira-sidebar .kira-widget-wrap .kira-widget .archive-list-item a:hover { color: var(--theme-color) !important; }
+/* 侧边栏分类/归档计数 */
+.kira-sidebar .kira-widget-wrap .kira-widget .category-list-count,
+.kira-sidebar .kira-widget-wrap .kira-widget .archive-list-count { background-color: var(--theme-bg3) !important; }
+/* 侧边栏社交链接 */
+.kira-sidebar .kira-social a:hover { color: var(--theme-color) !important; }
+
+/* 文章内容区链接（不影响标题、CodePen、元信息） */
+article a:not(.headerlink):not(.top-jump):not(.post-meta-item):not(.CodePenLink) { color: var(--theme-color) !important; }
+article a:not(.headerlink):not(.top-jump):not(.post-meta-item):not(.CodePenLink):hover { border-bottom-color: var(--theme-color) !important; }
+/* 文章详情页元信息：移除链接图标，颜色由 rainbow 控制 */
+.kira-post-meta a::before { content: none !important; }
+.kira-post-meta a { color: inherit !important; }
+/* 文章列表标记（圆点 + 编号字体跟随背景色） */
+article ul li::before { background: var(--theme-color) !important; }
+article ul li::after { background: var(--theme-bg) !important; }
+article > ol > li::before { color: var(--theme-color) !important; background-color: var(--theme-bg) !important; }
+/* 行内代码字体及背景（仅行内代码，避免半透明主题色盖住代码块） */
+article code { color: var(--theme-color) !important; background-color: var(--theme-bg) !important; }
+/* 代码块内的 code 保持 highlight 主题原色，不叠加主题色底 */
+article pre code,
+article .highlight code {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+/* 首页封面悬停光晕 */
+.kira-post .kira-post-cover:hover { box-shadow: 0 0 15px rgba(var(--theme-rgb), 0.5) !important; }
+/* 二级标题动态线 */
+article h2::after { background: var(--theme-color) !important; }
+
+/* Rainbow 第 1 色覆盖 */
+.kira-rainbow a:nth-child(7n + 1) { background-color: var(--rainbow-bg1) !important; color: var(--rainbow-fg1) !important; }
+.kira-rainbow a:nth-child(7n + 2) { background-color: var(--rainbow-bg2) !important; color: var(--rainbow-fg2) !important; }
+.kira-rainbow a:nth-child(7n + 3) { background-color: var(--rainbow-bg3) !important; color: var(--rainbow-fg3) !important; }
+.kira-rainbow a:nth-child(7n + 4) { background-color: var(--rainbow-bg4) !important; color: var(--rainbow-fg4) !important; }
+.kira-rainbow a:nth-child(7n + 5) { background-color: var(--rainbow-bg5) !important; color: var(--rainbow-fg5) !important; }
+.kira-rainbow a:nth-child(7n + 6) { background-color: var(--rainbow-bg6) !important; color: var(--rainbow-fg6) !important; }
+.kira-rainbow a:nth-child(7n + 7) { background-color: var(--rainbow-bg7) !important; color: var(--rainbow-fg7) !important; }
+
+/* 色轮按钮 */
+#color-rotate-btn {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  z-index: 9999;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+#color-rotate-btn:hover { opacity: 1; }
+</style>
+<link rel="stylesheet" href="/live2d/css/live2d.css">
+<style>
+article .mermaid {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  text-align: center;
+  background: transparent;
+}
+article .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+</style>
+<script src="/js/mermaid.min.js" defer></script>
+<script>
+(function () {
+  function init() {
+    if (!window.mermaid) return;
+    var codes = document.querySelectorAll('article pre > code.mermaid, article pre > code.language-mermaid');
+    for (var i = 0; i < codes.length; i++) {
+      var code = codes[i];
+      var pre = code.parentNode;
+      var div = document.createElement('div');
+      div.className = 'mermaid';
+      div.textContent = code.textContent;
+      if (pre && pre.parentNode) pre.parentNode.replaceChild(div, pre);
+    }
+    var nodes = document.querySelectorAll('article .mermaid');
+    if (!nodes.length) return;
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true },
+      sequence: { useMaxWidth: true }
+    });
+    window.mermaid.run({ nodes: Array.prototype.slice.call(nodes) });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style>
+article .kira-obsidian-comment {
+  color: #8b929a;
+  background: rgba(140, 146, 154, 0.1);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 0.94em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+article .kira-obsidian-comment code {
+  color: #8b929a !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+</style>
+
+<style>
+/* Chromium / Edge / Safari：用自定义伪元素滚动条 */
+html {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+html::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--theme-color, rgb(49, 174, 255));
+  background-clip: content-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  opacity: 0.85;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-color, rgb(49, 174, 255));
+}
+
+/* Firefox：标准属性（避免覆盖 Chromium 的自定义滚动条样式） */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-color, rgb(49, 174, 255)) rgba(0, 0, 0, 0.06);
+  }
+}
+</style>
+
+<style>
+/* === 文章大纲侧边栏 === */
+#kira-toc {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  pointer-events: auto;
+  font-family: microsoft yahei;
+}
+
+.kira-toc-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 130px);
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 13px;
+  box-shadow: 0 4px 18px rgba(138, 151, 174, 0.28);
+  overflow: hidden;
+}
+
+.kira-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.kira-toc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3d4248;
+  letter-spacing: 0.5px;
+}
+
+.kira-toc-title i {
+  font-size: 17px;
+  color: var(--theme-color, rgb(49, 174, 255));
+}
+
+.kira-toc-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kira-toc-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #555;
+}
+
+.kira-toc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 0 10px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar {
+  display: block;
+  width: 5px;
+}
+
+.kira-toc-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 3px;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-bg2, rgba(49, 174, 255, 0.85));
+}
+
+.kira-toc-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kira-toc-item:first-child {
+  margin-top: 0;
+}
+
+.kira-toc-link {
+  display: block;
+  position: relative;
+  padding: 6px 12px 6px 16px;
+  border-left: 2px solid transparent;
+  color: #6b7178;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+  text-decoration: none !important;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.kira-toc-link:hover {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.kira-toc-level-1 .kira-toc-link {
+  padding-left: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #444a51;
+}
+
+.kira-toc-level-2 .kira-toc-link {
+  padding-left: 28px;
+}
+
+.kira-toc-level-3 .kira-toc-link {
+  padding-left: 40px;
+  font-size: 12.5px;
+}
+
+.kira-toc-level-4 .kira-toc-link {
+  padding-left: 52px;
+  font-size: 12px;
+}
+
+.kira-toc-item.kira-toc-level-1:not(:first-child) {
+  margin-top: 6px;
+}
+
+.kira-toc-item.active > .kira-toc-link {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: var(--theme-bg3, rgba(49, 174, 255, 0.1));
+  border-left-color: var(--theme-color, rgb(49, 174, 255));
+  font-weight: 600;
+}
+
+.kira-toc-toggle {
+  display: none;
+}
+
+/* 点击跳转时给标题留一点上方空隙 */
+article h1 > span[id],
+article h2 > span[id],
+article h3 > span[id],
+article h4 > span[id],
+article h1[id],
+article h2[id],
+article h3[id],
+article h4[id] {
+  scroll-margin-top: 20px;
+}
+
+/* 宽屏：右侧栏加宽，大纲卡片常驻 */
+@media (min-width: 1366px) {
+  body.kira-toc-ready .kira-right-column {
+    width: 236px;
+    padding: 16px 8px 0;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+
+  body.kira-toc-ready .kira-right-column .kira-backtotop {
+    align-self: center;
+  }
+
+  body.kira-toc-ready .kira-toc-close {
+    display: none;
+  }
+}
+
+/* 窄屏：右侧栏保留原宽度，用按钮展开浮层 */
+@media (max-width: 1365px) {
+  #kira-toc {
+    width: auto;
+    align-items: center;
+  }
+
+  .kira-toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.78);
+    color: #555;
+    box-shadow: 0 2px 10px rgba(138, 151, 174, 0.35);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.3s ease;
+  }
+
+  .kira-toc-toggle:hover {
+    background-color: #fff;
+    color: var(--theme-color, rgb(49, 174, 255));
+  }
+
+  .kira-toc-toggle i {
+    font-size: 20px;
+  }
+
+  .kira-toc-panel {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    width: 236px;
+    max-width: calc(100vw - 110px);
+    max-height: min(70vh, calc(100vh - 120px));
+    z-index: 9990;
+    transform: translateY(-50%) translateX(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+  }
+
+  body.kira-toc-open .kira-toc-panel {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .kira-toc-close {
+    display: inline-flex;
+  }
+}
+
+@media print {
+  #kira-toc {
+    display: none !important;
+  }
+}
+</style>
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+	<body>
+		<div
+			class="kira-background"
+			style="background-image: url('/images/background.jpg')"
+		></div>
+		<div class="kira-header">
+    <a
+        class="kira-drawer-button mdui-ripple"
+        title="导航栏"
+        onclick="document.querySelector('.kira-sidebar-modal').classList.add('show');document.querySelector('.kira-sidebar#sidebar').classList.add('show');"
+    >
+        <i class="kirafont icon-menu"></i>
+    </a>
+    <a href="/" title="爆米花苞の小窝">
+        <img
+			src="/images/author.jpg"
+			alt="burpow"
+		/>
+    </a>
+</div>
+		<div class="kira-body">
+			<div class="kira-sidebar" id="sidebar">
+	<div class="kira-avatar mdui-ripple">
+		<a href="/images/author.jpg" title="burpow">
+			<img
+				src="/images/author.jpg"
+				alt="burpow"
+			/>
+		</a>
+	</div>
+	<div class="kira-count">
+		<div><span>文章</span>22</div>
+		<div><span>标签</span>6</div>
+		<div><span>分类</span>0</div>
+	</div>
+	<div class="kira-list">
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/"
+			title="回到首页"
+		>
+			<i
+				class="kirafont
+					
+						icon-home
+					"
+			></i>
+			<div class="kira-list-item-content">
+				回到首页
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/archive.html"
+			title="文章归档"
+		>
+			<i
+				class="kirafont
+					
+						icon-container
+					"
+			></i>
+			<div class="kira-list-item-content">
+				文章归档
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/about.html"
+			title="关于本人"
+		>
+			<i
+				class="kirafont
+					
+						icon-user
+					"
+			></i>
+			<div class="kira-list-item-content">
+				关于本人
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/friends.html"
+			title="我的朋友"
+		>
+			<i
+				class="kirafont
+					
+						icon-team
+					"
+			></i>
+			<div class="kira-list-item-content">
+				我的朋友
+			</div>
+		</a>
+		
+	</div>
+	<aside id="kira-sidebar">
+		
+			<div class="kira-widget-wrap">
+	<div class="kira-widget kira-social">
+		
+			<a
+				class="mdui-ripple"
+				href="tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=666666&website=www.oicqzone.com"
+				target="_blank"
+				mdui-tooltip="{content: 'QQ'}"
+				style="color: rgb(49, 174, 255); background-color: rgba(49, 174, 255, .1);"
+			>
+				<i
+					class="kirafont
+					
+						icon-QQ
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://space.bilibili.com/2032766147"
+				target="_blank"
+				mdui-tooltip="{content: '哔哩哔哩'}"
+				style="color: rgb(231, 106, 141); background-color: rgba(231, 106, 141, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-bilibili
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://github.com/youthfulnesszxx"
+				target="_blank"
+				mdui-tooltip="{content: 'GitHub'}"
+				style="color: rgb(25, 23, 23); background-color: rgba(25, 23, 23, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-github
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://gitee.com/<你的gitee id>"
+				target="_blank"
+				mdui-tooltip="{content: 'Gitee'}"
+				style="color: rgb(165, 15, 15); background-color: rgba(165, 15, 15, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-gitee
+					"
+				></i>
+			</a>
+		
+	</div>
+</div>
+
+		
+			
+		
+			
+	<div class="kira-widget-wrap">
+		<div id="randomtagcloud" class="kira-widget tagcloud kira-rainbow">
+			<a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/OAuth/" style="font-size: 10px;">OAuth</a> <a href="/tags/python%E8%8F%9C%E9%B8%9F/" style="font-size: 20px;">python菜鸟</a> <a href="/tags/%E5%8F%96%E8%AF%81/" style="font-size: 15px;">取证</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 10px;">网络安全</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a>
+		</div>
+		
+	</div>
+
+
+		
+			
+	<div class="kira-widget-wrap">
+		<h3 class="kira-widget-title">
+			文章归档
+		</h3>
+		<div class="kira-widget">
+			<ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/">2026</a><span class="archive-list-count">22</span></li></ul>
+		</div>
+	</div>
+
+
+		
+	</aside>
+	<div class="kira-copyright">
+		&copy; 2026
+		<a href="/">burpow</a>
+		Powered by <a href="http://hexo.io/" target="_blank">Hexo</a> &
+		<a href="https://github.com/ch1ny/kira-hexo/" target="_blank">Kira-Hexo</a>
+		<br />
+		
+		<span id="busuanzi_container_site_pv">本站总访问量：<span id="busuanzi_value_site_pv">加载中</span> 次</span><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+	</div>
+	<div style="height: 300px;"></div>
+</div>
+<div
+	class="kira-sidebar-modal"
+	id="sidebar-modal"
+	onclick="(function(self) {
+		self.classList.remove('show');
+		document.querySelector('.kira-sidebar.show#sidebar').classList.remove('show');
+	})(this)"
+></div>
+			<div class="kira-content">
+				<div id="kira-top-header"></div>
+				<div class="kira-main-content">
+					
+<link rel="stylesheet" href="/css/kira-image.css">
+
+
+<script src="/js/kira-image.js"></script>
+
+<div class="kira-image">
+    <div class="kira-image-modal">
+        <div class="kira-image-header">
+            <div class="kira-image-counter"></div>
+            <div class="kira-image-title"></div>
+            <div class="kira-image-operation">
+                <div class="kira-image-operation-button" id="kira-image-operation-button-zoom">
+                    <i class="kirafont icon-zoom-in"></i>
+                </div>
+                <div class="kira-image-operation-button" id="kira-image-operation-button-close">
+                    <i class="kirafont icon-close"></i>
+                </div>
+            </div>
+        </div>
+        <div class="kira-image-container">
+            <div class="kira-image-prev-button-panel">
+                <div class="kira-image-exchange-button">
+                    <i class="kirafont icon-left"></i>
+                </div>
+            </div>
+            <div class="kira-image-list">
+                <div class="kira-image-prev">
+                    <img />
+                </div>
+                <div class="kira-image-now">
+                    <img />
+                </div>
+                <div class="kira-image-next">
+                    <img />
+                </div>
+            </div>
+            <div class="kira-image-next-button-panel">
+                <div class="kira-image-exchange-button">
+                    <i class="kirafont icon-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+	
+<link rel="stylesheet" href="/css/kira-code-copy.css">
+
+	
+<script src="/js/kira-code-copy.js"></script>
+
+
+<div class="kira-post">
+	<article>
+		
+		<div class="kira-post-cover">
+			<img
+				data-src="/images/cover/22.jpg"
+				data-sizes="auto"
+				alt="从零推导 OAuth 2.0：一场授权与安全的攻防演进"
+				class="lazyload kira-post-cover-image disabled-kira-image"
+			/>
+			<h1>从零推导 OAuth 2.0：一场授权与安全的攻防演进</h1>
+		</div>
+		
+		<div class="kira-post-meta kira-rainbow" style="margin:10px 0!important;">
+			<a><i class="kirafont icon-calendar-fill"></i>2026年12月26日</a>
+			<a><i class="kirafont icon-edit-fill"></i>13.3k 字</a>
+			<a><i class="kirafont icon-time-circle-fill"></i>大概 60 分钟</a>
+		</div>
+		<html><head></head><body><p>我们不从 OAuth 2.0 的 RFC 规范开始，也不先背诵各种参数，而是假设自己是一名架构师，从一个极其简陋的授权系统开始设计。</p>
+<p>每个回合都按照下面的思路进行：</p>
+<ol>
+<li><strong>当前设计</strong>：我们是如何实现授权的？</li>
+<li><strong>交互流程图</strong>：各方之间交换了什么凭证？</li>
+<li><strong>安全问题</strong>：攻击者具备某种能力时，系统会失去什么安全保证？</li>
+<li><strong>防御措施</strong>：引入一个新的 OAuth 组件。</li>
+<li><strong>遗留问题</strong>：为什么还需要下一个组件？</li>
+</ol>
+<p>攻击部分会从威胁模型、信任关系和安全机制失效的原理来讲解，不涉及实际盗取凭证、劫持会话或绕过授权的操作步骤。</p>
+<blockquote>
+<p>这里的演进顺序是为了方便理解而构造的教学模型，不完全等同于 OAuth 的真实历史发展顺序。</p>
+</blockquote>
+<p>阅读提示：关注每一回合中各组件为<mark>哪几个对象</mark>提供什么功能</p>
+<p>第 0 回合 · 用户密码让第三方应用能够冒充用户，缺少独立的权限限制和撤销能力<br>第 1 回合 · Access Token 为<mark>客户端</mark>提供委托访问凭证，Scope 为<mark>资源服务器</mark>限定允许的操作<br>第 2 回合 · 授权码将浏览器中的<mark>授权结果</mark>与后端<mark>令牌交付</mark>分开，客户端认证让<mark>授权服务器</mark>验证<mark>兑换方的应用身份</mark><br>第 3 回合 · Redirect URI 为<mark>授权服务器</mark>限定响应投递地址，并将授权码兑换绑定到同一回调地址<br>第 4 回合 · State 让<mark>客户端</mark>将<mark>授权响应</mark>绑定到发起请求的<mark>浏览器</mark>会话和本地事务<br>第 5 回合 · PKCE 让<mark>授权服务器</mark>将<mark>授权码兑换</mark>绑定到本次<mark>授权请求的 Verifier 持有方</mark><br>第 6 回合 · 短期 Access Token 限定单次访问凭证的风险窗口，Refresh Token 为客户端保留受控续期能力<br>第 7 回合 · Refresh Token Rotation 为授权服务器提供刷新令牌继承关系和旧令牌重复使用检测<br>第 8 回合 · DPoP 将令牌绑定到<mark>客户端</mark>密钥，让<mark>服务器</mark>验证请求方持有对应私钥<br>第 9 回合 · Audience 为<mark>资源服务器</mark>限定令牌接收方，Issuer 限定可信签发方，Scope 限定允许的操作<br>第 10 回合 · OIDC 的 ID Token 向<mark>客户端</mark>提供用户认证声明，Nonce 将身份令牌绑定到本次认证请求</p>
+<hr>
+<h1><span id="%E4%B8%80%E6%95%85%E4%BA%8B%E8%83%8C%E6%99%AF%E4%B8%80%E4%B8%AA%E7%AC%AC%E4%B8%89%E6%96%B9%E7%9B%B8%E5%86%8C%E5%BA%94%E7%94%A8">一、故事背景：一个第三方相册应用</span></h1><p>假设你正在使用一个在线照片打印网站 <strong>PhotoPrint</strong>。</p>
+<p>你的照片存储在 <strong>Google Photos</strong> 中。</p>
+<p>现在你希望：</p>
+<blockquote>
+<p>允许 PhotoPrint 读取我的 Google 相册，帮我打印照片，但不能删除照片、读取邮件、修改密码。</p>
+</blockquote>
+<p>我们将整个系统划分为以下角色：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>OAuth 术语</th>
+<th>示例</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户</td>
+<td>Resource Owner，资源所有者</td>
+<td>你</td>
+<td>决定是否授权</td>
+</tr>
+<tr>
+<td>浏览器</td>
+<td>User Agent</td>
+<td>Chrome</td>
+<td>承载用户交互与页面跳转</td>
+</tr>
+<tr>
+<td>第三方应用</td>
+<td>Client，客户端</td>
+<td>PhotoPrint</td>
+<td>请求访问用户资源</td>
+</tr>
+<tr>
+<td>授权服务器</td>
+<td>Authorization Server，AS</td>
+<td>Google Accounts</td>
+<td>认证用户、签发凭证</td>
+</tr>
+<tr>
+<td>资源服务器</td>
+<td>Resource Server，RS</td>
+<td>Google Photos API</td>
+<td>验证凭证、提供资源</td>
+</tr>
+</tbody></table>
+<p>为了方便理解，假设 PhotoPrint 是一个拥有自己后端服务器的 Web 应用。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    U["👤 用户&lt;br/&gt;Resource Owner"]
+    B["🌐 浏览器&lt;br/&gt;User Agent"]
+    C["🖨️ PhotoPrint&lt;br/&gt;Client"]
+    AS["🔐 Google 授权服务器&lt;br/&gt;Authorization Server"]
+    RS["🗂️ Google 相册 API&lt;br/&gt;Resource Server"]
+
+    U --&gt; B
+    B --&gt; C
+    B --&gt; AS
+    C --&gt; AS
+    C --&gt; RS
+    AS -.授权信任关系.-&gt; RS</code></pre>
+
+<p>我们最终希望实现三个目标：</p>
+<ul>
+<li><strong>密码不交给第三方。</strong></li>
+<li><strong>第三方只能获得指定权限。</strong></li>
+<li><strong>用户可以独立撤销第三方的授权。</strong></li>
+</ul>
+<p>但是，先假设我们什么安全机制都没有。</p>
+<hr>
+<h1><span id="%E7%AC%AC-0-%E5%9B%9E%E5%90%88%E7%9B%B4%E6%8E%A5%E4%BA%A4%E5%87%BA%E7%94%A8%E6%88%B7%E5%90%8D%E5%92%8C%E5%AF%86%E7%A0%81">第 0 回合：直接交出用户名和密码</span></h1><h2><span id="01-%E6%9C%80%E7%AE%80%E5%8D%95%E7%9A%84%E8%AE%BE%E8%AE%A1">0.1 最简单的设计</span></h2><p>PhotoPrint 需要访问你的 Google 相册。</p>
+<p>那就让你直接在 PhotoPrint 的网页上输入 Google 用户名和密码。</p>
+<p>PhotoPrint 保存你的密码，代替你访问 Google。</p>
+<h2><span id="02-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">0.2 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant B as 浏览器
+    participant C as PhotoPrint
+    participant G as Google 服务
+
+    U-&gt;&gt;B: 输入 Google 用户名和密码
+    B-&gt;&gt;C: username + password
+
+    Note over C: 保存用户的 Google 密码
+
+    C-&gt;&gt;G: username + password
+    G--&gt;&gt;C: 返回账户访问凭证
+
+    C-&gt;&gt;G: 请求读取照片
+    G--&gt;&gt;C: 返回照片
+
+    C--&gt;&gt;B: 展示照片
+    B--&gt;&gt;U: 选择打印</code></pre>
+
+<p>此时各方持有的敏感信息：</p>
+<table>
+<thead>
+<tr>
+<th>参与方</th>
+<th>持有的凭证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户</td>
+<td>Google 密码</td>
+</tr>
+<tr>
+<td>PhotoPrint</td>
+<td>Google 密码、账户访问凭证</td>
+</tr>
+<tr>
+<td>Google</td>
+<td>用户认证信息</td>
+</tr>
+</tbody></table>
+<h2><span id="03-%E5%AE%89%E5%85%A8%E9%97%AE%E9%A2%98%E7%AC%AC%E4%B8%89%E6%96%B9%E8%8E%B7%E5%BE%97%E4%BA%86%E5%AE%8C%E6%95%B4%E8%BA%AB%E4%BB%BD%E8%83%BD%E5%8A%9B">0.3 安全问题：第三方获得了完整身份能力</span></h2><p>这里最大的错误是：</p>
+<p><strong>用户只是想授权第三方读取照片，却把能够证明自己身份的凭证交给了第三方。</strong></p>
+<p>密码通常代表的是用户本人，而不是某一项具体权限。</p>
+<pre><code class="hljs mermaid">flowchart TD
+    P["Google 账户密码"]
+
+    P --&gt; A["读取相册"]
+    P --&gt; B["删除照片"]
+    P --&gt; C["读取邮件"]
+    P --&gt; D["访问其他账户服务"]
+    P --&gt; E["修改部分账户设置"]
+
+    style A fill:#bbf7d0,color:#111
+    style B fill:#fecaca,color:#111
+    style C fill:#fecaca,color:#111
+    style D fill:#fecaca,color:#111
+    style E fill:#fecaca,color:#111</code></pre>
+
+<p>即使部分敏感操作还有二次验证，这种设计依然存在严重问题：</p>
+<ul>
+<li>PhotoPrint 本身可能不可信。</li>
+<li>PhotoPrint 的数据库泄露会危及用户账户。</li>
+<li>Google 难以区分用户本人和第三方应用的行为。</li>
+<li>用户无法只撤销 PhotoPrint 的访问权限。</li>
+<li>修改密码可能影响其他所有使用该密码的服务。</li>
+</ul>
+<h2><span id="04-%E5%A6%82%E4%BD%95%E6%94%B9%E8%BF%9B">0.4 如何改进？</span></h2><p>我们需要一种新的凭证。</p>
+<p>它应该具有以下特点：</p>
+<ul>
+<li>不是密码。</li>
+<li>只允许访问特定资源。</li>
+<li>只允许执行特定操作。</li>
+<li>可以过期。</li>
+<li>可以独立撤销。</li>
+</ul>
+<p>于是我们发明了第一个核心组件：</p>
+<h1><span id="access-token%E8%AE%BF%E9%97%AE%E4%BB%A4%E7%89%8C">Access Token（访问令牌）</span></h1><hr>
+<h1><span id="%E7%AC%AC-1-%E5%9B%9E%E5%90%88%E4%BD%BF%E7%94%A8-access-token-%E4%BB%A3%E6%9B%BF%E5%AF%86%E7%A0%81">第 1 回合：使用 Access Token 代替密码</span></h1><h2><span id="11-%E6%96%B0%E8%AE%BE%E8%AE%A1">1.1 新设计</span></h2><p>Google 不再要求 PhotoPrint 获得用户密码，而是签发一个专门用于访问资源的凭证。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">Access Token = AT_7f3a...<br></code></pre></td></tr></tbody></table></figure>
+
+<p>这个令牌在逻辑上对应以下授权信息：</p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"user"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"alice"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"client"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"PhotoPrint"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"scope"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"photos.read"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"audience"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"photos-api"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"expires_in"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3600</span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p>注意：这里是令牌所代表的逻辑信息，不代表 Access Token 必须是 JSON 或 JWT。它完全可以是一个随机字符串，由服务器查询其对应的授权记录。</p>
+<h2><span id="12-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">1.2 凭证交换流程</span></h2><p>我们先设计一个简单版本：用户在 Google 上完成授权，然后将访问令牌直接通过浏览器返回给 PhotoPrint。</p>
+<pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant B as 浏览器
+    participant C as PhotoPrint
+    participant AS as Google 授权服务器
+    participant RS as Google 相册 API
+
+    U-&gt;&gt;B: 点击连接 Google 相册
+    B-&gt;&gt;C: 请求连接相册
+    C--&gt;&gt;B: 跳转到 Google 授权页面
+
+    B-&gt;&gt;AS: 请求 photos.read 权限
+    U-&gt;&gt;AS: 登录 Google 并同意授权
+
+    AS--&gt;&gt;B: 返回 Access Token
+
+    Note over B: 浏览器接触访问令牌
+
+    B-&gt;&gt;C: 将 Access Token 交给应用
+
+    C-&gt;&gt;RS: Access Token + 请求照片
+    RS-&gt;&gt;RS: 检查令牌、权限和有效期
+    RS--&gt;&gt;C: 返回照片
+
+    C--&gt;&gt;B: 展示照片</code></pre>
+
+<p>这个教学模型与 OAuth 2.0 早期的 <strong>Implicit Grant（隐式授权模式）</strong> 有相似之处：访问令牌通过浏览器前通道交付。</p>
+<h2><span id="13-scope%E9%99%90%E5%88%B6%E6%8E%88%E6%9D%83%E8%8C%83%E5%9B%B4">1.3 Scope：限制授权范围</span></h2><p>我们已经解决了密码共享问题。</p>
+<p>但如果令牌仍然能够操作整个账户，风险依旧很大。</p>
+<p>因此引入：</p>
+<p><strong>Scope（权限范围）</strong></p>
+<p>例如：</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>代表的权限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>photos.read</code></td>
+<td>读取照片</td>
+</tr>
+<tr>
+<td><code>photos.write</code></td>
+<td>上传或修改照片</td>
+</tr>
+<tr>
+<td><code>photos.delete</code></td>
+<td>删除照片</td>
+</tr>
+<tr>
+<td><code>email.read</code></td>
+<td>读取邮件</td>
+</tr>
+<tr>
+<td><code>profile.read</code></td>
+<td>读取个人资料</td>
+</tr>
+</tbody></table>
+<pre><code class="hljs mermaid">flowchart LR
+    AT["Access Token&lt;br/&gt;scope = photos.read"]
+
+    AT --&gt; R["✅ 读取照片"]
+    AT -.-&gt; W["❌ 修改照片"]
+    AT -.-&gt; D["❌ 删除照片"]
+    AT -.-&gt; E["❌ 读取邮件"]
+
+    style R fill:#bbf7d0,color:#111
+    style W fill:#fecaca,color:#111
+    style D fill:#fecaca,color:#111
+    style E fill:#fecaca,color:#111</code></pre>
+
+<p>当然，资源服务器必须真正执行权限检查，而不能仅仅相信客户端声称自己有权限。</p>
+<h2><span id="14-%E6%96%B0%E7%9A%84%E5%AE%89%E5%85%A8%E9%97%AE%E9%A2%98bearer-token">1.4 新的安全问题：Bearer Token</span></h2><p>大多数常见的 OAuth Access Token 是 Bearer Token，即持有者令牌。</p>
+<p>其核心语义是：</p>
+<blockquote>
+<p>谁持有这个令牌，谁就可以在令牌允许的范围内访问资源。</p>
+</blockquote>
+<p>类似一张不记名的电影票。</p>
+<p>电影院检查的是电影票，而不是购买这张票的人。</p>
+<p>HTTP 请求通常表现为：</p>
+<figure class="highlight http"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-attribute">Authorization</span><span class="hljs-punctuation">: </span>Bearer &lt;access_token&gt;<br></code></pre></td></tr></tbody></table></figure>
+
+<p>假设访问令牌失去保密性：</p>
+<pre><code class="hljs mermaid">flowchart TD
+    T["有效的 Bearer Access Token"]
+
+    T --&gt; C["合法客户端持有"]
+    T --&gt; X["非预期主体持有"]
+
+    C --&gt; R["资源服务器"]
+    X --&gt; R
+
+    R --&gt; V["仅根据令牌有效性和权限判断"]
+
+    style X fill:#fecaca,color:#111
+    style V fill:#fef3c7,color:#111</code></pre>
+
+<p>对于普通 Bearer Token 而言，资源服务器无法仅凭令牌本身判断提交者是否是最初获得授权的应用实例。</p>
+<p>而刚才的设计中，访问令牌需要经过浏览器。</p>
+<p>浏览器前通道可能涉及：</p>
+<ul>
+<li>第三方 JavaScript。</li>
+<li>浏览器扩展。</li>
+<li>前端运行环境。</li>
+<li>页面跳转与历史记录。</li>
+<li>客户端日志及错误监控。</li>
+<li>不必要的令牌暴露面。</li>
+</ul>
+<p>HTTPS 可以保护网络传输，但不能解决所有端点内部的凭证暴露问题。</p>
+<h2><span id="15-%E5%A6%82%E4%BD%95%E6%94%B9%E8%BF%9B">1.5 如何改进？</span></h2><p>既然访问令牌如此重要，能否让它根本不经过浏览器？</p>
+<p>浏览器只负责完成用户授权。</p>
+<p>真正的访问令牌，由 PhotoPrint 后端直接向 Google 后端获取。</p>
+<p>但是，Google 怎么知道用户刚才确实完成了授权呢？</p>
+<p>于是我们发明一个中间凭证：</p>
+<h1><span id="authorization-code%E6%8E%88%E6%9D%83%E7%A0%81">Authorization Code（授权码）</span></h1><hr>
+<h1><span id="%E7%AC%AC-2-%E5%9B%9E%E5%90%88%E6%8E%88%E6%9D%83%E7%A0%81%E6%A8%A1%E5%BC%8F-authorization-code">第 2 回合：授权码模式 Authorization Code</span></h1><p>这是 OAuth 2.0 最核心的一次设计变化。</p>
+<h2><span id="21-%E5%B0%86%E4%B8%80%E6%AC%A1%E6%8E%88%E6%9D%83%E6%8B%86%E6%88%90%E4%B8%A4%E4%B8%AA%E9%98%B6%E6%AE%B5">2.1 将一次授权拆成两个阶段</span></h2><p>原来的设计：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">用户授权 → 获得 Access Token<br></code></pre></td></tr></tbody></table></figure>
+
+<p>现在的设计：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs text">用户授权<br>    ↓<br>获得 Authorization Code<br>    ↓<br>后端使用 Code 兑换 Access Token<br>    ↓<br>访问资源<br></code></pre></td></tr></tbody></table></figure>
+
+<p>Authorization Code 的作用不是直接访问资源，而是代表一次已经批准、尚待兑换的授权。</p>
+<p>它通常具有以下特性：</p>
+<ul>
+<li>有效期很短。</li>
+<li>只能使用一次。</li>
+<li>绑定到特定客户端。</li>
+<li>绑定到对应的回调地址。</li>
+<li>不能直接调用资源 API。</li>
+</ul>
+<h2><span id="22-%E5%BC%95%E5%85%A5-client-id-%E5%92%8C-client-secret">2.2 引入 Client ID 和 Client Secret</span></h2><p>PhotoPrint 在接入 Google OAuth 之前，需要先注册应用。</p>
+<p>授权服务器为它分配：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">client_id     = photoprint_123<br>client_secret = &lt;仅保存在后端的秘密&gt;<br></code></pre></td></tr></tbody></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>是否保密</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>client_id</code></td>
+<td>应用的公开标识</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>client_secret</code></td>
+<td>用于客户端认证的秘密</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<p>可以粗略类比成：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">client_id     ≈ 应用的用户名<br>client_secret ≈ 应用的密码<br></code></pre></td></tr></tbody></table></figure>
+
+<p>注意，Client Secret 用于认证客户端，不用于认证用户。</p>
+<h2><span id="23-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">2.3 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant B as 浏览器
+    participant C as PhotoPrint 后端
+    participant AS as Google 授权服务器
+    participant RS as Google 相册 API
+
+    U-&gt;&gt;B: 点击连接 Google
+    B-&gt;&gt;C: 开始授权
+
+    C--&gt;&gt;B: 302 跳转到授权服务器
+    B-&gt;&gt;AS: client_id + scope + redirect_uri + response_type=code
+
+    AS--&gt;&gt;B: 显示登录及授权页面
+    U-&gt;&gt;AS: 登录并同意授权
+
+    AS-&gt;&gt;AS: 生成一次性 Code
+    AS--&gt;&gt;B: 302 回调地址 + Code
+    B-&gt;&gt;C: 回调请求 + Code
+
+    Note over B,C: 浏览器只接触授权码
+
+    C-&gt;&gt;AS: Code + 客户端认证 + redirect_uri
+    AS-&gt;&gt;AS: 验证客户端及授权码
+    AS--&gt;&gt;C: Access Token
+
+    Note over C,AS: Access Token 仅在后端交换
+
+    C-&gt;&gt;RS: Bearer Access Token
+    RS--&gt;&gt;C: 返回照片
+    C--&gt;&gt;B: 展示照片</code></pre>
+
+<h2><span id="24-%E5%89%8D%E9%80%9A%E9%81%93%E4%B8%8E%E5%90%8E%E9%80%9A%E9%81%93">2.4 前通道与后通道</span></h2><p>这是理解 OAuth 非常重要的概念。</p>
+<h3><span id="%E5%89%8D%E9%80%9A%E9%81%93-front-channel">前通道 Front Channel</span></h3><p>通过用户浏览器传递数据。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    C["客户端"] --&gt; B["浏览器"]
+    B --&gt; AS["授权服务器"]
+    AS --&gt;|"Code"| B
+    B --&gt;|"Code"| C</code></pre>
+
+<h3><span id="%E5%90%8E%E9%80%9A%E9%81%93-back-channel">后通道 Back Channel</span></h3><p>两个服务器之间直接通信。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    C["客户端后端"] --&gt;|"Code + 客户端认证"| AS["授权服务器"]
+    AS --&gt;|"Access Token"| C
+    C --&gt;|"Access Token"| RS["资源服务器"]</code></pre>
+
+<p>两者对比：</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>前通道</th>
+<th>后通道</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>经由浏览器</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>用户直接参与</td>
+<td>通常是</td>
+<td>通常否</td>
+</tr>
+<tr>
+<td>主要职责</td>
+<td>登录、同意、跳转</td>
+<td>令牌兑换、访问资源</td>
+</tr>
+<tr>
+<td>传递的核心凭证</td>
+<td>Code</td>
+<td>Access Token</td>
+</tr>
+<tr>
+<td>是否要求 HTTPS</td>
+<td>是</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<h2><span id="25-%E4%B8%BA%E4%BB%80%E4%B9%88-code-%E6%AF%94%E7%9B%B4%E6%8E%A5%E8%BF%94%E5%9B%9E-token-%E6%9B%B4%E5%AE%89%E5%85%A8">2.5 为什么 Code 比直接返回 Token 更安全？</span></h2><p>因为 Code 本身不能访问照片。</p>
+<pre><code class="hljs mermaid">flowchart TD
+    CODE["Authorization Code"]
+
+    CODE --&gt; A["资源服务器"]
+    A --&gt; F["❌ 不能作为访问令牌使用"]
+
+    CODE --&gt; AS["授权服务器"]
+    AUTH["客户端认证及其他校验"] --&gt; AS
+
+    AS --&gt; AT["Access Token"]
+    AT --&gt; RS["✅ 访问授权范围内的资源"]
+
+    style F fill:#fecaca,color:#111
+    style RS fill:#bbf7d0,color:#111</code></pre>
+
+<p>即使 Code 失去保密性，在正确实现客户端认证及其他绑定机制的情况下，也不等同于访问令牌直接泄露。</p>
+<h2><span id="26-%E9%81%97%E7%95%99%E9%97%AE%E9%A2%98%E6%8E%88%E6%9D%83%E7%BB%93%E6%9E%9C%E5%BA%94%E8%AF%A5%E9%80%81%E5%88%B0%E5%93%AA%E9%87%8C">2.6 遗留问题：授权结果应该送到哪里？</span></h2><p>授权服务器完成用户授权后，需要将 Code 返回给 PhotoPrint。</p>
+<p>但是，Google 如何确定哪个回调地址真正属于 PhotoPrint？</p>
+<p>如果授权请求中携带的地址可以被随意指定，那么授权服务器就缺乏可信的凭证交付目的地。</p>
+<p>这会产生 <strong>授权响应错误投递（Authorization Response Leakage）</strong> 风险。</p>
+<p>因此需要下一个组件。</p>
+<h1><span id="redirect-uri%E5%9B%9E%E8%B0%83%E5%9C%B0%E5%9D%80">Redirect URI（回调地址）</span></h1><hr>
+<h1><span id="%E7%AC%AC-3-%E5%9B%9E%E5%90%88%E7%BB%91%E5%AE%9A-redirect-uri">第 3 回合：绑定 Redirect URI</span></h1><h2><span id="31-%E9%97%AE%E9%A2%98%E7%9A%84%E6%9C%AC%E8%B4%A8">3.1 问题的本质</span></h2><p>之前我们已经知道：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">client_id = photoprint_123<br></code></pre></td></tr></tbody></table></figure>
+
+<p>授权服务器知道是哪个应用在请求授权。</p>
+<p>但是：</p>
+<blockquote>
+<p>知道应用是谁，不等于知道应该把授权结果送到哪里。</p>
+</blockquote>
+<p><code>client_id</code> 是公开信息，它本身不能证明某个地址属于这个客户端。</p>
+<p>因此，授权服务器需要预先建立客户端和回调地址之间的可信绑定。</p>
+<h2><span id="32-%E6%B3%A8%E5%86%8C%E5%9B%9E%E8%B0%83%E5%9C%B0%E5%9D%80">3.2 注册回调地址</span></h2><p>PhotoPrint 在注册 OAuth 应用时，同时登记：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs text">Client ID:<br>photoprint_123<br><br>Registered Redirect URI:<br>https://photoprint.example/oauth/callback<br></code></pre></td></tr></tbody></table></figure>
+
+<p>授权服务器保存：</p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"client_id"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"photoprint_123"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"redirect_uris"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>    <span class="hljs-string">"https://photoprint.example/oauth/callback"</span><br>  <span class="hljs-punctuation">]</span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<h2><span id="33-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">3.3 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant B as 浏览器
+    participant C as PhotoPrint
+    participant AS as 授权服务器
+    participant DB as 客户端注册表
+
+    U-&gt;&gt;C: 发起授权
+    C--&gt;&gt;B: 跳转到授权页面
+
+    B-&gt;&gt;AS: client_id + redirect_uri + scope
+    AS-&gt;&gt;DB: 查询该客户端注册的回调地址
+    DB--&gt;&gt;AS: 已登记的 Redirect URI
+
+    AS-&gt;&gt;AS: 严格匹配 redirect_uri
+
+    alt 地址匹配
+        AS--&gt;&gt;B: 显示授权页面
+        U-&gt;&gt;AS: 同意授权
+        AS-&gt;&gt;AS: 生成并绑定 Code
+        AS--&gt;&gt;B: 跳转到已验证地址 + Code
+        B-&gt;&gt;C: Code
+        C-&gt;&gt;AS: Code + 原 redirect_uri + 客户端认证
+        AS--&gt;&gt;C: Access Token
+    else 地址不匹配
+        AS--&gt;&gt;B: 拒绝请求，不跳转到未验证地址
+    end</code></pre>
+
+<h2><span id="34-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E4%B8%A5%E6%A0%BC%E5%8C%B9%E9%85%8D">3.4 为什么需要严格匹配？</span></h2><p>授权服务器需要确认的是一个具体的、已经注册的回调 URI，而不是一个看起来相似的地址。</p>
+<p>现代安全实践要求：</p>
+<ul>
+<li>预先注册回调地址。</li>
+<li>对 Web 客户端使用 HTTPS。</li>
+<li>通常使用完整字符串精确匹配。</li>
+<li>避免宽泛通配符。</li>
+<li>避免回调端点继续向不受信任的地址跳转。</li>
+<li>在令牌兑换阶段验证对应的回调地址绑定。</li>
+</ul>
+<p>原生应用的本机回环地址存在标准规定的端口匹配例外。</p>
+<h2><span id="35-%E7%8E%B0%E5%9C%A8-code-%E7%BB%91%E5%AE%9A%E4%BA%86%E4%BB%80%E4%B9%88">3.5 现在 Code 绑定了什么？</span></h2><p>可以把授权服务器内部的记录想象成：</p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"code"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"C_91cd..."</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"user"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"alice"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"client_id"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"photoprint_123"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"redirect_uri"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"https://photoprint.example/oauth/callback"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"scope"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"photos.read"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"expires_in"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">60</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"used"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p>这里的 60 秒只是示例。</p>
+<p>到目前为止，我们已经回答了：</p>
+<ul>
+<li>谁授权的？</li>
+<li>授权给哪个应用？</li>
+<li>授予什么权限？</li>
+<li>授权结果送到哪里？</li>
+<li>授权码是否仍然有效？</li>
+</ul>
+<p>但是还缺少一个非常重要的问题：</p>
+<blockquote>
+<p>这个授权结果，是不是当前这个浏览器会话之前主动发起的那一次授权？</p>
+</blockquote>
+<p>这就引出了 OAuth 中的另一个经典问题。</p>
+<h1><span id="%E7%AC%AC-4-%E5%9B%9E%E5%90%88state-%E4%B8%8E-csrf-%E9%98%B2%E6%8A%A4">第 4 回合：State 与 CSRF 防护</span></h1><h2><span id="41-%E9%97%AE%E9%A2%98%E5%90%88%E6%B3%95%E7%9A%84%E6%8E%88%E6%9D%83%E7%BB%93%E6%9E%9C%E4%B8%8D%E4%B8%80%E5%AE%9A%E5%B1%9E%E4%BA%8E%E5%BD%93%E5%89%8D%E4%BC%9A%E8%AF%9D">4.1 问题：合法的授权结果不一定属于当前会话</span></h2><p>假设 PhotoPrint 同时处理很多人的授权请求。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    A["Alice 的浏览器会话"] --&gt; C["PhotoPrint"]
+    B["Bob 的浏览器会话"] --&gt; C
+
+    C --&gt; AS["Google 授权服务器"]
+
+    AS --&gt; CA["合法授权结果 A"]
+    AS --&gt; CB["合法授权结果 B"]
+
+    CA --&gt; Q{"应该关联哪个本地会话？"}
+    CB --&gt; Q
+
+    Q --&gt; C</code></pre>
+
+<p>即使两个授权码都是合法的，并且都属于 PhotoPrint，也不能仅凭这些信息判断它们分别应该关联到哪个浏览器会话。</p>
+<p>如果客户端没有验证授权请求与授权响应之间的对应关系，就可能出现：</p>
+<ul>
+<li>OAuth CSRF。</li>
+<li>Login CSRF。</li>
+<li>授权响应与本地会话关联错误。</li>
+<li>第三方账户绑定错误。</li>
+</ul>
+<p>这个问题的本质不是凭证伪造，而是：</p>
+<p><strong>一个真实、合法的授权结果被关联到了错误的业务上下文。</strong></p>
+<h2><span id="42-%E5%BC%95%E5%85%A5-state">4.2 引入 State</span></h2><p>PhotoPrint 在每次发起 OAuth 授权之前，生成一个不可预测的随机值：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">state = S_8f2c91...<br></code></pre></td></tr></tbody></table></figure>
+
+<p>然后将它安全地关联到当前浏览器会话。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs text">本地 Session: session_alice<br><br>对应 OAuth 事务:<br>    state = S_8f2c91...<br>    created_at = ...<br>    action = connect_google_photos<br></code></pre></td></tr></tbody></table></figure>
+
+<p>请求授权时，将 <code>state</code> 一并发送给授权服务器。</p>
+<p>授权服务器不需要理解它，只需要在返回授权结果时原样带回。</p>
+<h2><span id="43-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">4.3 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant B as 浏览器
+    participant C as PhotoPrint
+    participant S as 本地会话存储
+    participant AS as 授权服务器
+
+    U-&gt;&gt;B: 点击连接 Google
+    B-&gt;&gt;C: 开始授权 + Session Cookie
+
+    C-&gt;&gt;C: 生成随机 State
+    C-&gt;&gt;S: 保存 Session 与 State 的关联
+
+    C--&gt;&gt;B: 跳转到授权服务器
+    B-&gt;&gt;AS: client_id + redirect_uri + scope + state
+
+    U-&gt;&gt;AS: 登录并同意授权
+
+    AS--&gt;&gt;B: 回调地址 + Code + 原 State
+    B-&gt;&gt;C: Code + State + Session Cookie
+
+    C-&gt;&gt;S: 查询该会话预期的 State
+    S--&gt;&gt;C: Expected State
+
+    alt State 匹配且事务有效
+        C-&gt;&gt;S: 消费本次 State
+        C-&gt;&gt;AS: Code + 客户端认证
+        AS--&gt;&gt;C: Access Token
+    else State 不匹配或已失效
+        C--&gt;&gt;B: 拒绝授权响应
+    end</code></pre>
+
+<h2><span id="44-state-%E5%88%B0%E5%BA%95%E4%BF%9D%E6%8A%A4%E4%BA%86%E4%BB%80%E4%B9%88">4.4 State 到底保护了什么？</span></h2><pre><code class="hljs mermaid">flowchart TD
+    S["浏览器本地会话"]
+    T["随机 State"]
+    R["发起的授权请求"]
+    P["返回的授权响应"]
+
+    S --&gt;|"安全关联"| T
+    T --&gt; R
+    R --&gt; AS["授权服务器"]
+    AS --&gt; P
+    P --&gt;|"返回 State"| V{"与当前会话匹配？"}
+
+    T --&gt; V
+
+    V --&gt;|"是"| Y["继续处理授权结果"]
+    V --&gt;|"否"| N["拒绝授权结果"]
+
+    style Y fill:#bbf7d0,color:#111
+    style N fill:#fecaca,color:#111</code></pre>
+
+<p>State 的核心作用是：</p>
+<p><strong>将授权响应绑定到发起授权的本地事务及浏览器会话。</strong></p>
+<p>正确实现时，它应该：</p>
+<ul>
+<li>使用密码学安全随机数。</li>
+<li>每次授权独立生成。</li>
+<li>关联当前会话及业务操作。</li>
+<li>设置有效期。</li>
+<li>使用后失效。</li>
+<li>在兑换授权码之前完成校验。</li>
+</ul>
+<p>State 通常不是用于客户端认证的秘密，也不是用于加密授权码的密钥。</p>
+<h2><span id="45-%E9%81%97%E7%95%99%E9%97%AE%E9%A2%98%E4%B8%8D%E6%98%AF%E6%89%80%E6%9C%89%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%83%BD%E6%9C%89%E8%83%BD%E5%8A%9B%E4%BF%9D%E5%AE%88%E7%A7%98%E5%AF%86">4.5 遗留问题：不是所有客户端都有能力保守秘密</span></h2><p>目前的流程仍然依赖这样一个假设：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">PhotoPrint 能够安全保存 Client Secret<br></code></pre></td></tr></tbody></table></figure>
+
+<p>对于一个后端服务器来说，这很合理。</p>
+<p>但如果 PhotoPrint 是以下应用呢？</p>
+<ul>
+<li>Android App。</li>
+<li>iOS App。</li>
+<li>Windows 桌面软件。</li>
+<li>纯前端 SPA。</li>
+<li>浏览器中的 JavaScript 应用。</li>
+</ul>
+<p>这些应用的代码和运行环境分发到了用户设备上。</p>
+<p>即使将一个固定的 Client Secret 写进应用，它也不能被视为真正可靠的客户端秘密。</p>
+<p>OAuth 将客户端分成两类：</p>
+<table>
+<thead>
+<tr>
+<th>客户端类型</th>
+<th>英文</th>
+<th>是否能够可靠保守应用秘密</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>机密客户端</td>
+<td>Confidential Client</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>公开客户端</td>
+<td>Public Client</td>
+<td>不可以</td>
+</tr>
+</tbody></table>
+<p>问题来了：</p>
+<blockquote>
+<p>如果一个公开客户端没有可靠的 Client Secret，授权服务器如何知道兑换 Code 的应用实例，就是之前发起授权的那个应用实例？</p>
+</blockquote>
+<p>这就是 PKCE 出现的原因。</p>
+<hr>
+<h1><span id="%E7%AC%AC-5-%E5%9B%9E%E5%90%88pkce-%E9%98%B2%E6%AD%A2%E6%8E%88%E6%9D%83%E7%A0%81%E8%A2%AB%E9%94%99%E8%AF%AF%E5%85%91%E6%8D%A2">第 5 回合：PKCE 防止授权码被错误兑换</span></h1><p>PKCE 全称：</p>
+<p><strong>Proof Key for Code Exchange</strong></p>
+<p>通常读作 “pixy”。</p>
+<p>它最初主要用于解决原生应用的授权码拦截风险，现在也是现代 OAuth 授权码流程的重要安全基线。</p>
+<h2><span id="51-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%89%E4%BA%86-state-%E8%BF%98%E9%9C%80%E8%A6%81-pkce">5.1 为什么有了 State 还需要 PKCE？</span></h2><p>因为两者解决的不是同一个问题。</p>
+<p>State 关注：</p>
+<blockquote>
+<p>返回的授权响应是否属于我之前发起的事务？</p>
+</blockquote>
+<p>PKCE 关注：</p>
+<blockquote>
+<p>现在来兑换授权码的一方，是否持有发起这次授权时生成的临时秘密？</p>
+</blockquote>
+<p>假设一个公开客户端没有可靠的 Client Secret，而某个授权码失去保密性。</p>
+<p>如果授权服务器只根据 Code 和公开的 Client ID 判断是否可以兑换，那么授权服务器缺少证明兑换方与原始发起方一致的依据。</p>
+<p>这就是 <strong>Authorization Code Interception（授权码拦截）</strong> 的核心风险。</p>
+<h2><span id="52-%E8%AE%BE%E8%AE%A1%E4%B8%80%E4%B8%AA%E4%B8%80%E6%AC%A1%E6%80%A7%E7%9A%84%E4%B8%B4%E6%97%B6%E7%A7%98%E5%AF%86">5.2 设计一个一次性的临时秘密</span></h2><p>客户端在开始每次授权之前，随机生成一个高熵字符串：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">code_verifier = 随机生成的临时秘密<br></code></pre></td></tr></tbody></table></figure>
+
+<p>它只保存在当前客户端实例中。</p>
+<p>然后计算：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">code_challenge =<br>    BASE64URL(<br>        SHA256(code_verifier)<br>    )<br></code></pre></td></tr></tbody></table></figure>
+
+<p>使用的算法标识是：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">code_challenge_method = S256<br></code></pre></td></tr></tbody></table></figure>
+
+<p>这里 BASE64URL 编码不包含末尾的 <code>=</code> 填充。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    V["Code Verifier&lt;br/&gt;随机秘密"]
+
+    V --&gt; H["SHA-256"]
+    H --&gt; B["Base64URL"]
+    B --&gt; C["Code Challenge&lt;br/&gt;公开承诺值"]
+
+    V --&gt; L["仅保存在客户端"]
+    C --&gt; A["发送给授权服务器"]
+
+    style V fill:#fecaca,color:#111
+    style C fill:#bfdbfe,color:#111</code></pre>
+
+<p>注意：PKCE 不是把授权码加密，而是让授权码与一次性的秘密建立绑定关系。</p>
+<h2><span id="53-%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%E5%8F%91%E9%80%81-challenge">5.3 第一阶段：发送 Challenge</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    participant C as 客户端
+    participant B as 系统浏览器
+    participant AS as 授权服务器
+
+    C-&gt;&gt;C: 随机生成 Code Verifier
+    C-&gt;&gt;C: 计算 Code Challenge
+    C-&gt;&gt;C: 保存 Verifier 和 State
+
+    C-&gt;&gt;B: 打开授权页面
+
+    B-&gt;&gt;AS: client_id + redirect_uri + state
+    B-&gt;&gt;AS: code_challenge + S256
+
+    AS-&gt;&gt;AS: 保存 Challenge 与授权事务的关联
+
+    Note over C: Verifier 尚未发送</code></pre>
+
+<h2><span id="54-%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E4%BD%BF%E7%94%A8-verifier-%E5%85%91%E6%8D%A2%E6%8E%88%E6%9D%83%E7%A0%81">5.4 第二阶段：使用 Verifier 兑换授权码</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant C as 客户端
+    participant B as 系统浏览器
+    participant AS as 授权服务器
+    participant RS as 资源服务器
+
+    U-&gt;&gt;AS: 登录并同意授权
+
+    AS-&gt;&gt;AS: 生成绑定 Challenge 的 Code
+    AS--&gt;&gt;B: Code + State
+    B-&gt;&gt;C: 返回 Code + State
+
+    C-&gt;&gt;C: 校验 State
+
+    C-&gt;&gt;AS: Code + Code Verifier + client_id + redirect_uri
+
+    AS-&gt;&gt;AS: 重新计算 S256(Verifier)
+    AS-&gt;&gt;AS: 与原 Challenge 比较
+
+    alt 校验通过且其他条件满足
+        AS--&gt;&gt;C: Access Token
+        C-&gt;&gt;RS: Access Token
+        RS--&gt;&gt;C: 返回照片
+    else 校验失败
+        AS--&gt;&gt;C: 拒绝兑换
+    end</code></pre>
+
+<p>机密客户端还应按照注册的认证方式进行客户端认证，PKCE 并不取代机密客户端的客户端认证。</p>
+<h2><span id="55-pkce-%E7%9A%84%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3%E5%85%88%E6%89%BF%E8%AF%BA%E5%90%8E%E8%AF%81%E6%98%8E">5.5 PKCE 的核心思想：先承诺，后证明</span></h2><p>可以用一个非常简单的类比理解。</p>
+<p>假设你要去酒店领取行李。</p>
+<p>第一阶段：</p>
+<blockquote>
+<p>你先向酒店登记一份只有自己知道原文的校验值。</p>
+</blockquote>
+<p>第二阶段：</p>
+<blockquote>
+<p>真正领取行李时，你必须出示能够匹配该校验值的原文。</p>
+</blockquote>
+<p>授权码相当于取件编号。</p>
+<p>Verifier 相当于本次取件的临时秘密。</p>
+<p>Challenge 相当于预先登记的校验值。</p>
+<pre><code class="hljs mermaid">flowchart TD
+    CODE["Authorization Code"]
+    V["Code Verifier"]
+    CC["授权服务器保存的 Challenge"]
+
+    V --&gt; H["S256 计算"]
+    H --&gt; EQ{"是否一致？"}
+    CC --&gt; EQ
+
+    CODE --&gt; VALID{"Code 是否合法且未使用？"}
+
+    EQ --&gt; ALL{"所有条件满足？"}
+    VALID --&gt; ALL
+
+    ALL --&gt;|"是"| AT["签发 Access Token"]
+    ALL --&gt;|"否"| NO["拒绝兑换"]
+
+    style AT fill:#bbf7d0,color:#111
+    style NO fill:#fecaca,color:#111</code></pre>
+
+<p>仅仅拥有 Code，不再足以完成兑换。</p>
+<h2><span id="56-client-secretstate-%E5%92%8C-pkce-%E7%9A%84%E5%8C%BA%E5%88%AB">5.6 Client Secret、State 和 PKCE 的区别</span></h2><p>这是理解 OAuth 最容易混淆的地方之一。</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>Client Secret</th>
+<th>State</th>
+<th>PKCE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主要解决的问题</td>
+<td>客户端认证</td>
+<td>请求与响应关联</td>
+<td>授权码兑换方证明</td>
+</tr>
+<tr>
+<td>谁生成</td>
+<td>通常由授权服务器分配</td>
+<td>客户端</td>
+<td>客户端</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>相对长期</td>
+<td>一次授权事务</td>
+<td>一次授权事务</td>
+</tr>
+<tr>
+<td>是否经过浏览器前通道</td>
+<td>不应该</td>
+<td>是</td>
+<td>Challenge 是，Verifier 不应该</td>
+</tr>
+<tr>
+<td>谁负责主要校验</td>
+<td>授权服务器</td>
+<td>客户端</td>
+<td>授权服务器</td>
+</tr>
+<tr>
+<td>公开客户端能否使用</td>
+<td>不适合作为可信秘密</td>
+<td>可以</td>
+<td>可以</td>
+</tr>
+</tbody></table>
+<p>正确使用并由授权服务器强制执行的 PKCE，在满足 RFC 规定条件时也能提供 OAuth CSRF 防护。但 State 仍然常用于事务关联、业务上下文校验及纵深防御。</p>
+<h2><span id="57-%E9%81%97%E7%95%99%E9%97%AE%E9%A2%98token-%E8%BF%87%E6%9C%9F%E6%80%8E%E4%B9%88%E5%8A%9E">5.7 遗留问题：Token 过期怎么办？</span></h2><p>假设现在一切都安全了。</p>
+<p>Access Token 有效期只有一个小时。</p>
+<p>用户使用 PhotoPrint 打印了一批照片，一个小时之后又打算继续使用。</p>
+<p>难道每小时都要重新登录 Google、重新授权吗？</p>
+<p>如果将 Access Token 设置为一年有效，一旦它失去保密性，风险窗口又会非常大。</p>
+<p>于是出现了下一组组件。</p>
+<h1><span id="%E7%AC%AC-6-%E5%9B%9E%E5%90%88access-token--refresh-token">第 6 回合：Access Token + Refresh Token</span></h1><h2><span id="61-%E5%B0%86%E8%AE%BF%E9%97%AE%E8%83%BD%E5%8A%9B%E4%B8%8E%E7%BB%AD%E6%9C%9F%E8%83%BD%E5%8A%9B%E5%88%86%E5%BC%80">6.1 将访问能力与续期能力分开</span></h2><p>我们将令牌拆成两种：</p>
+<h3><span id="access-token">Access Token</span></h3><p>用来直接访问资源。</p>
+<p>特点：</p>
+<ul>
+<li>相对短期。</li>
+<li>发送给资源服务器。</li>
+<li>具有明确的访问权限。</li>
+</ul>
+<h3><span id="refresh-token">Refresh Token</span></h3><p>用来申请新的 Access Token。</p>
+<p>特点：</p>
+<ul>
+<li>通常有效期更长。</li>
+<li>只发给客户端，由客户端安全保存。</li>
+<li>只提交给授权服务器的令牌端点。</li>
+<li>不能直接作为访问令牌调用资源 API。</li>
+</ul>
+<pre><code class="hljs mermaid">flowchart TD
+    AS["授权服务器"]
+
+    AS --&gt; AT["Access Token&lt;br/&gt;短期访问能力"]
+    AS --&gt; RT["Refresh Token&lt;br/&gt;续期能力"]
+
+    AT --&gt; RS["资源服务器"]
+    RT --&gt; AS
+
+    style AT fill:#bbf7d0,color:#111
+    style RT fill:#fef3c7,color:#111</code></pre>
+
+<h2><span id="62-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">6.2 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant C as PhotoPrint
+    participant AS as 授权服务器
+    participant RS as 相册 API
+
+    U-&gt;&gt;C: 发起授权
+
+    Note over C,AS: 完成 Authorization Code + PKCE
+
+    C-&gt;&gt;AS: Code + Verifier + 客户端认证
+    AS--&gt;&gt;C: Access Token 1 + Refresh Token
+
+    C-&gt;&gt;RS: Access Token 1
+    RS--&gt;&gt;C: 返回照片
+
+    Note over C,RS: 一段时间后 Access Token 1 过期
+
+    C-&gt;&gt;RS: Access Token 1
+    RS--&gt;&gt;C: 401 invalid_token
+
+    C-&gt;&gt;AS: Refresh Token + 客户端认证
+    AS-&gt;&gt;AS: 检查续期授权及令牌状态
+    AS--&gt;&gt;C: Access Token 2
+
+    C-&gt;&gt;RS: Access Token 2
+    RS--&gt;&gt;C: 返回照片</code></pre>
+
+<p>客户端也可以根据令牌的 <code>expires_in</code> 在过期前主动续期，不一定要等待 401。</p>
+<h2><span id="63-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E4%BD%BF%E7%94%A8%E9%95%BF%E6%9C%9F-access-token">6.3 为什么不直接使用长期 Access Token？</span></h2><p>因为两者的使用范围不同。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    C["客户端"]
+
+    C --&gt;|"频繁发送 Access Token"| R1["资源 API 1"]
+    C --&gt;|"频繁发送 Access Token"| R2["资源 API 2"]
+
+    C --&gt;|"仅续期时发送 Refresh Token"| AS["授权服务器"]</code></pre>
+
+<p>访问令牌可能被频繁使用。</p>
+<p>刷新令牌则应尽量减少暴露，并保存在保护等级更高的位置。</p>
+<p>授权服务器还可以在续期时重新检查：</p>
+<ul>
+<li>用户是否撤销授权。</li>
+<li>客户端是否仍然有效。</li>
+<li>账户是否被冻结。</li>
+<li>是否允许继续签发令牌。</li>
+<li>原有授权范围是否缩小。</li>
+<li>是否存在异常的令牌使用情况。</li>
+</ul>
+<p>这意味着长期授权可以在不频繁打扰用户的前提下保持一定的可控性。</p>
+<h2><span id="64-%E6%96%B0%E7%9A%84%E5%AE%89%E5%85%A8%E9%97%AE%E9%A2%98refresh-token-%E7%9A%84%E9%95%BF%E6%9C%9F%E9%A3%8E%E9%99%A9">6.4 新的安全问题：Refresh Token 的长期风险</span></h2><p>Refresh Token 的价值可能比 Access Token 更高。</p>
+<p>如果某个不受发送者约束的长期 Refresh Token 失去保密性，那么仅缩短 Access Token 的有效期，并不足以消除长期授权风险。</p>
+<p>因为刷新令牌代表持续获得访问能力的资格。</p>
+<p>怎么办？</p>
+<h1><span id="%E7%AC%AC-7-%E5%9B%9E%E5%90%88refresh-token-rotation%E5%88%B7%E6%96%B0%E4%BB%A4%E7%89%8C%E8%BD%AE%E6%8D%A2">第 7 回合：Refresh Token Rotation（刷新令牌轮换）</span></h1><h2><span id="71-%E8%AE%A9-refresh-token-%E4%B9%9F%E5%8F%98%E6%88%90%E4%B8%80%E6%AC%A1%E6%80%A7%E5%87%AD%E8%AF%81">7.1 让 Refresh Token 也变成一次性凭证</span></h2><p>旧设计：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">RT1 → AT1<br>RT1 → AT2<br>RT1 → AT3<br>RT1 → AT4<br></code></pre></td></tr></tbody></table></figure>
+
+<p>新设计：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs text">RT1 → AT2 + RT2<br>RT2 → AT3 + RT3<br>RT3 → AT4 + RT4<br></code></pre></td></tr></tbody></table></figure>
+
+<p>每使用一次 Refresh Token，就产生一个新的 Refresh Token，并使旧令牌失效。</p>
+<h2><span id="72-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">7.2 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    participant C as 客户端
+    participant AS as 授权服务器
+    participant DB as 令牌状态数据库
+
+    AS--&gt;&gt;C: AT1 + RT1
+
+    Note over C: AT1 即将过期
+
+    C-&gt;&gt;AS: 使用 RT1 请求续期
+    AS-&gt;&gt;DB: 查询 RT1 状态
+    DB--&gt;&gt;AS: 有效，未使用
+
+    AS-&gt;&gt;DB: 原子操作：使 RT1 失效并创建 RT2
+    AS--&gt;&gt;C: AT2 + RT2
+
+    C-&gt;&gt;C: 安全替换本地 RT1
+
+    Note over C: AT2 即将过期
+
+    C-&gt;&gt;AS: 使用 RT2 请求续期
+    AS-&gt;&gt;DB: 使 RT2 失效并创建 RT3
+    AS--&gt;&gt;C: AT3 + RT3</code></pre>
+
+<h2><span id="73-token-family%E4%BB%A4%E7%89%8C%E5%AE%B6%E6%97%8F">7.3 Token Family：令牌家族</span></h2><p>授权服务器不仅仅记录令牌是否有效，还可以记录令牌之间的继承关系。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    R1["RT1&lt;br/&gt;已使用"]
+    R2["RT2&lt;br/&gt;已使用"]
+    R3["RT3&lt;br/&gt;已使用"]
+    R4["RT4&lt;br/&gt;当前有效"]
+
+    R1 --&gt; R2
+    R2 --&gt; R3
+    R3 --&gt; R4
+
+    style R1 fill:#e5e7eb,color:#111
+    style R2 fill:#e5e7eb,color:#111
+    style R3 fill:#e5e7eb,color:#111
+    style R4 fill:#bbf7d0,color:#111</code></pre>
+
+<p>如果授权服务器再次收到一个已经被轮换掉的旧令牌，就能够发现异常。</p>
+<pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    participant X as 存在异常的续期请求
+    participant AS as 授权服务器
+    participant DB as 令牌数据库
+    participant C as 合法客户端
+
+    X-&gt;&gt;AS: 提交已使用的 Refresh Token
+    AS-&gt;&gt;DB: 查询令牌状态
+    DB--&gt;&gt;AS: 已轮换，存在重复使用
+
+    AS-&gt;&gt;AS: 判定潜在令牌泄露
+    AS-&gt;&gt;DB: 按策略撤销相关令牌家族
+    AS--&gt;&gt;X: 拒绝续期
+
+    C-&gt;&gt;AS: 后续续期请求
+    AS--&gt;&gt;C: 需要重新授权</code></pre>
+
+<p>这就是：</p>
+<p><strong>Refresh Token Reuse Detection，刷新令牌重复使用检测。</strong></p>
+<p>不过，重复使用也可能来自网络重试或客户端并发，因此实际系统需要正确处理原子更新、并发刷新及重试策略。</p>
+<h2><span id="74-%E8%BD%AE%E6%8D%A2%E4%BB%8D%E7%84%B6%E6%97%A0%E6%B3%95%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88">7.4 轮换仍然无法解决什么？</span></h2><p>轮换能够降低长期滥用风险，也能够帮助发现重复使用。</p>
+<p>但它没有从根本上解决 Bearer Token 的问题：</p>
+<blockquote>
+<p>为什么一个凭证只要被持有，就可以被使用？</p>
+</blockquote>
+<p>如果能够让令牌和某个特定客户端实例绑定，即使令牌内容失去保密性，也不足以单独证明使用资格，安全性就会进一步提高。</p>
+<p>于是出现了发送者约束令牌。</p>
+<hr>
+<h1><span id="%E7%AC%AC-8-%E5%9B%9E%E5%90%88dpop%E8%AE%A9-token-%E4%B8%8E%E5%AF%86%E9%92%A5%E7%BB%91%E5%AE%9A">第 8 回合：DPoP，让 Token 与密钥绑定</span></h1><p>DPoP 全称：</p>
+<p><strong>Demonstrating Proof of Possession</strong></p>
+<p>即：证明持有对应的密钥。</p>
+<p>它属于 Sender-Constrained Token（发送者约束令牌）机制。</p>
+<h2><span id="81-%E4%BB%8E%E4%B8%8D%E8%AE%B0%E5%90%8D%E7%A5%A8%E5%8F%98%E6%88%90%E5%AE%9E%E5%90%8D%E7%A5%A8">8.1 从不记名票变成实名票</span></h2><p>普通 Bearer Token：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">出示有效 Token → 可以访问<br></code></pre></td></tr></tbody></table></figure>
+
+<p>DPoP：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">出示有效 Token<br>+<br>证明持有绑定的私钥<br>→ 可以访问<br></code></pre></td></tr></tbody></table></figure>
+
+<p>类比一下：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bearer Token</td>
+<td>不记名电影票</td>
+</tr>
+<tr>
+<td>DPoP Token</td>
+<td>需要同时验证身份的车票</td>
+</tr>
+</tbody></table>
+<h2><span id="82-%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%94%9F%E6%88%90%E5%AF%86%E9%92%A5%E5%AF%B9">8.2 客户端生成密钥对</span></h2><p>客户端生成：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">Public Key   公钥<br>Private Key  私钥<br></code></pre></td></tr></tbody></table></figure>
+
+<p>私钥保存在客户端的安全环境中，不需要发送给授权服务器和资源服务器。</p>
+<p>授权服务器将令牌与对应的公钥指纹建立绑定。</p>
+<pre><code class="hljs mermaid">flowchart TD
+    C["客户端"]
+
+    C --&gt; SK["私钥&lt;br/&gt;本地安全保存"]
+    C --&gt; PK["公钥"]
+
+    PK --&gt; AS["授权服务器"]
+    AS --&gt; T["绑定公钥指纹的 Token"]
+
+    SK --&gt; P["签名生成 DPoP Proof"]
+
+    T --&gt; RS["资源服务器"]
+    P --&gt; RS
+
+    RS --&gt; V["验证 Token、签名及请求绑定"]</code></pre>
+
+<h2><span id="83-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">8.3 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    participant C as 客户端
+    participant AS as 授权服务器
+    participant RS as 资源服务器
+
+    C-&gt;&gt;C: 生成非对称密钥对
+
+    Note over C,AS: 完成用户授权并取得 Code
+
+    C-&gt;&gt;C: 为令牌请求生成 DPoP Proof
+    C-&gt;&gt;AS: Code + Verifier + DPoP Proof
+
+    AS-&gt;&gt;AS: 验证 Proof 签名及相关参数
+    AS-&gt;&gt;AS: 将 Token 绑定到公钥指纹
+
+    AS--&gt;&gt;C: DPoP Access Token
+
+    C-&gt;&gt;C: 为资源请求生成新的 DPoP Proof
+
+    C-&gt;&gt;RS: DPoP Access Token + DPoP Proof
+
+    RS-&gt;&gt;RS: 验证令牌有效性及权限
+    RS-&gt;&gt;RS: 验证公钥绑定及签名
+    RS-&gt;&gt;RS: 验证请求目标、方法和时效
+    RS-&gt;&gt;RS: 执行重放防护
+
+    RS--&gt;&gt;C: 返回照片</code></pre>
+
+<p>DPoP Proof 通常包含：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>jti</code></td>
+<td>本次证明的唯一标识</td>
+</tr>
+<tr>
+<td><code>htm</code></td>
+<td>HTTP 请求方法</td>
+</tr>
+<tr>
+<td><code>htu</code></td>
+<td>HTTP 请求目标 URI</td>
+</tr>
+<tr>
+<td><code>iat</code></td>
+<td>签发时间</td>
+</tr>
+<tr>
+<td><code>ath</code></td>
+<td>资源请求所使用的 Access Token 的哈希</td>
+</tr>
+<tr>
+<td><code>nonce</code></td>
+<td>服务端要求时提供的新鲜性证明</td>
+</tr>
+</tbody></table>
+<p>令牌中对应的绑定信息在 JWT 表达方式下通常类似：</p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"cnf"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><br>    <span class="hljs-attr">"jkt"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"&lt;公钥的 JWK 指纹&gt;"</span><br>  <span class="hljs-punctuation">}</span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<h2><span id="84-dpop-%E6%8F%90%E4%BE%9B%E4%BA%86%E4%BB%80%E4%B9%88%E9%A2%9D%E5%A4%96%E4%BF%9D%E8%AF%81">8.4 DPoP 提供了什么额外保证？</span></h2><pre><code class="hljs mermaid">flowchart TD
+    T["有效的 Access Token"]
+
+    T --&gt; B{"是否是 Bearer Token？"}
+
+    B --&gt;|"是"| A["验证令牌及权限"]
+    B --&gt;|"否，DPoP"| P{"是否有有效的私钥持有证明？"}
+
+    P --&gt;|"否"| N["拒绝请求"]
+    P --&gt;|"是"| V["验证请求绑定及重放保护"]
+
+    A --&gt; Y["符合条件时允许访问"]
+    V --&gt; Y
+
+    style N fill:#fecaca,color:#111
+    style Y fill:#bbf7d0,color:#111</code></pre>
+
+<p>它显著降低了单独泄露令牌内容所造成的风险。</p>
+<p>但它并不能解决所有问题。例如客户端运行环境完全失去可信性，私钥或签名能力也可能受到影响。</p>
+<p>另一个常见的发送者约束机制是 <strong>mTLS（双向 TLS）</strong>，尤其适用于服务端之间的高安全等级通信。</p>
+<hr>
+<h1><span id="%E7%AC%AC-9-%E5%9B%9E%E5%90%88%E4%BB%A4%E7%89%8C%E6%98%AF%E7%9C%9F%E7%9A%84%E4%BD%86%E5%AE%83%E6%98%AF%E7%BB%99%E8%B0%81%E7%94%A8%E7%9A%84">第 9 回合：令牌是真的，但它是给谁用的？</span></h1><p>现在我们考虑一个更复杂的系统。</p>
+<p>Google 不仅有相册，还有：</p>
+<ul>
+<li>Photos API。</li>
+<li>Gmail API。</li>
+<li>Drive API。</li>
+<li>Calendar API。</li>
+</ul>
+<p>这些资源服务器可能信任同一个授权服务器。</p>
+<p>那么问题来了：</p>
+<blockquote>
+<p>一个由 Google 授权服务器签发的合法令牌，是否应该被所有 Google API 接受？</p>
+</blockquote>
+<p>答案显然是否定的。</p>
+<h2><span id="91-%E5%BC%95%E5%85%A5-audience">9.1 引入 Audience</span></h2><p>Audience，通常记作 <code>aud</code>，表示令牌的预期接收者。</p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"iss"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"https://accounts.example"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"sub"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"alice"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"aud"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"https://photos-api.example"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"scope"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"photos.read"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"exp"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1893456000</span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<h2><span id="92-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">9.2 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    participant C as PhotoPrint
+    participant AS as 授权服务器
+    participant P as Photos API
+    participant M as Mail API
+
+    C-&gt;&gt;AS: 请求 Photos API 的访问权限
+    AS--&gt;&gt;C: Token，aud=Photos API
+
+    C-&gt;&gt;P: Access Token
+    P-&gt;&gt;P: 验证签发者、受众、时效和权限
+    P--&gt;&gt;C: 返回照片
+
+    Note over M: 独立的受众校验示例
+
+    M-&gt;&gt;M: 发现 Token 的 aud 是 Photos API
+    M-&gt;&gt;M: 拒绝用于其他资源服务的 Token</code></pre>
+
+<h2><span id="93-scope-%E4%B8%8E-audience-%E7%9A%84%E5%8C%BA%E5%88%AB">9.3 Scope 与 Audience 的区别</span></h2><p>这是另一个容易混淆的知识点。</p>
+<pre><code class="hljs mermaid">flowchart TD
+    T["Access Token"]
+
+    T --&gt; I["iss&lt;br/&gt;谁签发的？"]
+    T --&gt; A["aud&lt;br/&gt;给哪个服务使用？"]
+    T --&gt; S["scope&lt;br/&gt;允许执行什么操作？"]
+    T --&gt; E["exp&lt;br/&gt;什么时候过期？"]
+    T --&gt; U["sub&lt;br/&gt;授权主体是谁？"]</code></pre>
+
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>iss</code></td>
+<td>谁签发的？</td>
+</tr>
+<tr>
+<td><code>aud</code></td>
+<td>给谁使用？</td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td>可以做什么？</td>
+</tr>
+<tr>
+<td><code>exp</code></td>
+<td>可以用到什么时候？</td>
+</tr>
+<tr>
+<td><code>sub</code></td>
+<td>授权主体是谁？</td>
+</tr>
+</tbody></table>
+<p><strong>有效签名不等于有效授权。</strong></p>
+<p>即使一个 JWT 的签名完全正确，资源服务器仍然必须检查：</p>
+<ul>
+<li>可信签发者。</li>
+<li>正确的令牌类型。</li>
+<li>预期受众。</li>
+<li>有效期。</li>
+<li>权限范围。</li>
+<li>资源归属和业务授权。</li>
+<li>必要时的发送者绑定。</li>
+</ul>
+<p>对于不透明令牌，这些信息也可以通过令牌内省（Token Introspection）等方式获取，而不是通过解析 JWT 获得。</p>
+<hr>
+<h1><span id="%E7%AC%AC-10-%E5%9B%9E%E5%90%88oauth-%E8%83%BD%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E7%94%A8%E6%9D%A5%E7%99%BB%E5%BD%95">第 10 回合：OAuth 能不能直接用来登录？</span></h1><p>假设 PhotoPrint 产品经理突然提出：</p>
+<blockquote>
+<p>既然 Google 已经帮我们认证了用户，为什么不直接做一个“使用 Google 登录”的功能呢？</p>
+</blockquote>
+<p>这是 OAuth 中最经典的概念误区之一。</p>
+<h2><span id="101-oauth-%E8%A7%A3%E5%86%B3%E7%9A%84%E6%98%AF%E6%8E%88%E6%9D%83%E8%80%8C%E4%B8%8D%E6%98%AF%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81">10.1 OAuth 解决的是授权，而不是身份认证</span></h2><p>OAuth 的核心问题是：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">这个应用有没有权限访问某项资源？<br></code></pre></td></tr></tbody></table></figure>
+
+<p>身份认证需要回答的问题是：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">当前登录的用户究竟是谁？<br></code></pre></td></tr></tbody></table></figure>
+
+<p>两者密切相关，但不是同一件事情。</p>
+<table>
+<thead>
+<tr>
+<th>协议</th>
+<th>核心用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OAuth 2.0</td>
+<td>Authorization，授权</td>
+</tr>
+<tr>
+<td>OpenID Connect</td>
+<td>Authentication，身份认证</td>
+</tr>
+</tbody></table>
+<p>OAuth 授权服务器通常会认证用户，但 OAuth 本身没有为客户端定义一套通用的用户登录身份声明协议。</p>
+<p>因此，在 OAuth 2.0 之上，增加了一层身份认证协议。</p>
+<h1><span id="openid-connectoidc">OpenID Connect（OIDC）</span></h1><h2><span id="102-%E5%BC%95%E5%85%A5-id-token">10.2 引入 ID Token</span></h2><p>OIDC 增加了一个新的令牌：</p>
+<p><strong>ID Token，身份令牌。</strong></p>
+<p>它是授权服务器向客户端提供的、关于用户认证结果的声明。</p>
+<p>例如：</p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"iss"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"https://accounts.example"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"sub"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"user_123456"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"aud"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"photoprint_123"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"iat"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1893452400</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"exp"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1893456000</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"nonce"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"N_82ab..."</span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p>ID Token 与 Access Token 的目标接收者不同。</p>
+<pre><code class="hljs mermaid">flowchart TD
+    AS["身份提供方 / 授权服务器"]
+
+    AS --&gt; ID["ID Token"]
+    AS --&gt; AT["Access Token"]
+
+    ID --&gt; C["客户端&lt;br/&gt;确认用户身份"]
+    AT --&gt; RS["资源服务器&lt;br/&gt;确认访问权限"]
+
+    style ID fill:#bfdbfe,color:#111
+    style AT fill:#bbf7d0,color:#111</code></pre>
+
+<h2><span id="103-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E9%9C%80%E8%A6%81-nonce">10.3 为什么还需要 Nonce？</span></h2><p>即使一个 ID Token 的签名正确，也需要确保它与当前这次认证请求相关联。</p>
+<p>因此客户端可以生成：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">nonce = 本次认证事务的随机值<br></code></pre></td></tr></tbody></table></figure>
+
+<p>在认证请求时发送，身份提供方将它写入签名保护的 ID Token。</p>
+<p>客户端收到 ID Token 后验证该值。</p>
+<h2><span id="104-%E5%AE%8C%E6%95%B4-oidc-%E5%87%AD%E8%AF%81%E4%BA%A4%E6%8D%A2%E6%B5%81%E7%A8%8B">10.4 完整 OIDC 凭证交换流程</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant B as 浏览器
+    participant C as PhotoPrint
+    participant OP as Google 身份提供方
+    participant RS as Google 相册 API
+
+    U-&gt;&gt;B: 点击使用 Google 登录
+    B-&gt;&gt;C: 开始登录
+
+    C-&gt;&gt;C: 生成 State、Nonce、Verifier
+    C-&gt;&gt;C: 计算 Challenge
+
+    C--&gt;&gt;B: 跳转到认证页面
+
+    B-&gt;&gt;OP: scope=openid photos.read
+    B-&gt;&gt;OP: State + Nonce + Challenge
+
+    U-&gt;&gt;OP: 登录并同意授权
+
+    OP--&gt;&gt;B: Code + State
+    B-&gt;&gt;C: Code + State
+
+    C-&gt;&gt;C: 验证 State
+
+    C-&gt;&gt;OP: Code + Verifier + 客户端认证
+
+    OP--&gt;&gt;C: ID Token + Access Token
+
+    C-&gt;&gt;C: 验证 ID Token 签名
+    C-&gt;&gt;C: 验证 iss、aud、exp、Nonce 等
+    C-&gt;&gt;C: 根据 iss 和 sub 确定用户身份
+
+    C--&gt;&gt;B: 建立 PhotoPrint 本地登录会话
+
+    C-&gt;&gt;RS: Access Token
+    RS--&gt;&gt;C: 返回照片</code></pre>
+
+<h2><span id="105-statenoncepkce-%E4%B8%89%E8%80%85%E7%9A%84%E5%8C%BA%E5%88%AB">10.5 State、Nonce、PKCE 三者的区别</span></h2><p>建议重点记住这张表。</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>State</th>
+<th>Nonce</th>
+<th>PKCE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>所属机制</td>
+<td>OAuth</td>
+<td>OIDC</td>
+<td>OAuth</td>
+</tr>
+<tr>
+<td>关联对象</td>
+<td>本地会话与授权响应</td>
+<td>认证请求与 ID Token</td>
+<td>授权请求与授权码兑换</td>
+</tr>
+<tr>
+<td>发起方</td>
+<td>客户端</td>
+<td>客户端</td>
+<td>客户端</td>
+</tr>
+<tr>
+<td>验证方</td>
+<td>客户端</td>
+<td>客户端</td>
+<td>授权服务器</td>
+</tr>
+<tr>
+<td>主要目的</td>
+<td>事务关联、CSRF 防护</td>
+<td>身份令牌事务绑定、重放防护</td>
+<td>授权码兑换保护</td>
+</tr>
+<tr>
+<td>返回位置</td>
+<td>授权回调</td>
+<td>签名的 ID Token 内</td>
+<td>不返回 Verifier</td>
+</tr>
+</tbody></table>
+<p>一句话记忆：</p>
+<blockquote>
+<p>State 证明这是我之前发起的授权事务。<br>Nonce 证明这是本次认证对应的身份令牌。<br>PKCE 证明兑换授权码的一方持有本次授权的临时秘密。</p>
+</blockquote>
+<hr>
+<h1><span id="%E4%BA%8C%E6%9C%80%E7%BB%88%E5%BD%A2%E6%80%81%E7%8E%B0%E4%BB%A3-oauth-20-%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B">二、最终形态：现代 OAuth 2.0 完整流程</span></h1><p>现在将前面的组件组合起来。</p>
+<p>以拥有后端的 Web 应用为例，采用：</p>
+<ul>
+<li>Authorization Code。</li>
+<li>PKCE S256。</li>
+<li>State。</li>
+<li>严格匹配 Redirect URI。</li>
+<li>客户端认证。</li>
+<li>OIDC Nonce（需要身份认证时）。</li>
+<li>短期 Access Token。</li>
+<li>Refresh Token Rotation。</li>
+<li>可选 DPoP。</li>
+<li>Scope 和 Audience 限制。</li>
+</ul>
+<h2><span id="21-%E9%98%B6%E6%AE%B5%E4%B8%80%E5%BA%94%E7%94%A8%E6%B3%A8%E5%86%8C">2.1 阶段一：应用注册</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    participant D as PhotoPrint 开发者
+    participant AS as 授权服务器
+
+    D-&gt;&gt;AS: 注册应用名称
+    D-&gt;&gt;AS: 注册 Redirect URI
+    D-&gt;&gt;AS: 声明客户端类型及认证方式
+
+    AS--&gt;&gt;D: Client ID
+    AS--&gt;&gt;D: 客户端认证凭证（机密客户端）</code></pre>
+
+<p>这些是相对长期的应用配置。</p>
+<hr>
+<h2><span id="22-%E9%98%B6%E6%AE%B5%E4%BA%8C%E5%8F%91%E8%B5%B7%E6%8E%88%E6%9D%83%E8%AF%B7%E6%B1%82">2.2 阶段二：发起授权请求</span></h2><p>客户端本次生成：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">state          = 随机事务标识<br>nonce          = 随机认证标识<br>code_verifier  = 随机临时秘密<br>code_challenge = BASE64URL(SHA256(code_verifier))<br></code></pre></td></tr></tbody></table></figure>
+
+<p>一个典型的 OIDC 授权请求如下：</p>
+<figure class="highlight http"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs http">GET /authorize?<br>    response_type=code<br>    &amp;client_id=photoprint_123<br>    &amp;redirect_uri=https%3A%2F%2Fphotoprint.example%2Foauth%2Fcallback<br>    &amp;scope=openid%20photos.read<br>    &amp;state=&lt;state&gt;<br>    &amp;nonce=&lt;nonce&gt;<br>    &amp;code_challenge=&lt;challenge&gt;<br>    &amp;code_challenge_method=S256<br><span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>accounts.example<br></code></pre></td></tr></tbody></table></figure>
+
+<p>为了可读性，这里将 URL 参数分行展示。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>response_type=code</code></td>
+<td>请求返回授权码</td>
+</tr>
+<tr>
+<td><code>client_id</code></td>
+<td>谁在请求授权</td>
+</tr>
+<tr>
+<td><code>redirect_uri</code></td>
+<td>授权结果送到哪里</td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td>请求哪些权限</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>对应哪个本地授权事务</td>
+</tr>
+<tr>
+<td><code>nonce</code></td>
+<td>对应哪次身份认证</td>
+</tr>
+<tr>
+<td><code>code_challenge</code></td>
+<td>本次兑换凭证的校验值</td>
+</tr>
+<tr>
+<td><code>code_challenge_method</code></td>
+<td>校验值的计算方法</td>
+</tr>
+</tbody></table>
+<hr>
+<h2><span id="23-%E9%98%B6%E6%AE%B5%E4%B8%89%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E4%B8%8E%E6%8E%88%E6%9D%83">2.3 阶段三：用户登录与授权</span></h2><pre><code class="hljs mermaid">sequenceDiagram
+    actor U as 用户
+    participant B as 浏览器
+    participant C as PhotoPrint
+    participant AS as Google
+
+    C--&gt;&gt;B: 跳转至授权端点
+    B-&gt;&gt;AS: 授权请求
+
+    AS-&gt;&gt;AS: 校验 Client ID 和 Redirect URI
+    AS-&gt;&gt;AS: 校验 Scope 及 PKCE 参数
+
+    AS--&gt;&gt;B: 显示登录页面
+
+    U-&gt;&gt;AS: 完成身份认证
+
+    AS--&gt;&gt;B: PhotoPrint 请求读取相册
+    U-&gt;&gt;AS: 同意授权
+
+    AS-&gt;&gt;AS: 保存本次授权及各项绑定信息
+    AS--&gt;&gt;B: 302 Redirect + Code + State</code></pre>
+
+<p>注意：</p>
+<p><strong>用户的 Google 密码始终只交给 Google，PhotoPrint 不需要接触它。</strong></p>
+<hr>
+<h2><span id="24-%E9%98%B6%E6%AE%B5%E5%9B%9B%E6%8E%88%E6%9D%83%E5%9B%9E%E8%B0%83">2.4 阶段四：授权回调</span></h2><figure class="highlight http"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs http">GET /oauth/callback?<br>    code=&lt;authorization_code&gt;<br>    &amp;state=&lt;state&gt;<br><span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>photoprint.example<br></code></pre></td></tr></tbody></table></figure>
+
+<p>PhotoPrint 后端需要：</p>
+<ol>
+<li>确认存在对应的本地授权事务。</li>
+<li>验证 State 与当前会话匹配。</li>
+<li>检查事务是否过期或已经处理。</li>
+<li>在支持多个授权服务器时，验证预期签发者并防止授权服务器混淆。</li>
+<li>读取本次保存的 Code Verifier。</li>
+<li>向正确且可信的 Token Endpoint 发送兑换请求。</li>
+</ol>
+<hr>
+<h2><span id="25-%E9%98%B6%E6%AE%B5%E4%BA%94%E5%85%91%E6%8D%A2-access-token">2.5 阶段五：兑换 Access Token</span></h2><figure class="highlight http"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-keyword">POST</span> <span class="hljs-string">/token</span> <span class="hljs-meta">HTTP/1.1</span><br><span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>accounts.example<br><span class="hljs-attribute">Authorization</span><span class="hljs-punctuation">: </span>Basic &lt;客户端认证信息&gt;<br><span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>application/x-www-form-urlencoded<br><br><span class="language-routeros"><span class="hljs-attribute">grant_type</span>=authorization_code</span><br><span class="language-routeros">&amp;<span class="hljs-attribute">code</span>=&lt;authorization_code&gt;</span><br><span class="language-routeros">&amp;<span class="hljs-attribute">redirect_uri</span>=https%3A%2F%2Fphotoprint.example%2Foauth%2Fcallback</span><br><span class="language-routeros">&amp;<span class="hljs-attribute">code_verifier</span>=&lt;code_verifier&gt;</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p>这是使用 HTTP Basic 客户端认证的机密客户端示例。公开客户端则通常提供 <code>client_id</code> 而不依赖固定的共享秘密。</p>
+<p>授权服务器执行一系列检查：</p>
+<pre><code class="hljs mermaid">flowchart TD
+    A["收到 Token 请求"]
+
+    A --&gt; B{"客户端认证或身份标识正确？"}
+    B --&gt;|"是"| C{"Code 存在且未过期？"}
+    C --&gt;|"是"| D{"Code 尚未被使用？"}
+    D --&gt;|"是"| E{"绑定的 Client ID 正确？"}
+    E --&gt;|"是"| F{"Redirect URI 一致？"}
+    F --&gt;|"是"| G{"PKCE 校验通过？"}
+    G --&gt;|"是"| H["原子消费 Code"]
+    H --&gt; I["签发令牌"]
+
+    B --&gt;|"否"| X["拒绝请求"]
+    C --&gt;|"否"| X
+    D --&gt;|"否"| X
+    E --&gt;|"否"| X
+    F --&gt;|"否"| X
+    G --&gt;|"否"| X
+
+    style X fill:#fecaca,color:#111
+    style I fill:#bbf7d0,color:#111</code></pre>
+
+<p>返回结果示例：</p>
+<figure class="highlight json"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">{</span><br>  <span class="hljs-attr">"access_token"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"&lt;access_token&gt;"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"token_type"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Bearer"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"expires_in"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3600</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"refresh_token"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"&lt;refresh_token&gt;"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"id_token"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"&lt;id_token&gt;"</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">"scope"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"openid photos.read"</span><br><span class="hljs-punctuation">}</span><br></code></pre></td></tr></tbody></table></figure>
+
+<p>其中 Refresh Token 是否签发取决于授权服务器策略及申请的授权类型；ID Token 则属于 OIDC 身份认证流程。</p>
+<hr>
+<h2><span id="26-%E9%98%B6%E6%AE%B5%E5%85%AD%E8%AE%BF%E9%97%AE%E8%B5%84%E6%BA%90">2.6 阶段六：访问资源</span></h2><figure class="highlight http"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/photos</span> <span class="hljs-meta">HTTP/1.1</span><br><span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>photos-api.example<br><span class="hljs-attribute">Authorization</span><span class="hljs-punctuation">: </span>Bearer &lt;access_token&gt;<br></code></pre></td></tr></tbody></table></figure>
+
+<pre><code class="hljs mermaid">sequenceDiagram
+    participant B as 浏览器
+    participant C as PhotoPrint 后端
+    participant RS as Google 相册 API
+
+    B-&gt;&gt;C: 请求查看照片 + 本地 Session Cookie
+
+    C-&gt;&gt;RS: Access Token
+
+    RS-&gt;&gt;RS: 验证令牌真实性
+    RS-&gt;&gt;RS: 验证 Issuer 和 Audience
+    RS-&gt;&gt;RS: 验证有效期
+    RS-&gt;&gt;RS: 验证 Scope
+    RS-&gt;&gt;RS: 验证资源归属与业务权限
+
+    RS--&gt;&gt;C: 返回照片数据
+    C--&gt;&gt;B: 返回页面或图片</code></pre>
+
+<p>在这种后端代理架构中，浏览器甚至不需要获得 Google 的 Access Token。</p>
+<p>浏览器只需要持有 PhotoPrint 自己的本地会话 Cookie。</p>
+<p>这也是 <strong>BFF（Backend for Frontend）</strong> 架构的重要安全优势之一。</p>
+<hr>
+<h1><span id="%E4%B8%89%E4%B8%80%E5%BC%A0%E5%9B%BE%E7%9C%8B%E6%87%82%E6%89%80%E6%9C%89%E5%87%AD%E8%AF%81%E7%9A%84%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F">三、一张图看懂所有凭证的生命周期</span></h1><pre><code class="hljs mermaid">sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant B as 浏览器
+    participant C as 客户端后端
+    participant AS as 授权服务器
+    participant RS as 资源服务器
+
+    rect rgb(225,240,255)
+        Note over C,AS: ① 预先注册应用
+        C-&gt;&gt;AS: 注册 Redirect URI 和应用信息
+        AS--&gt;&gt;C: Client ID + 客户端认证凭证
+    end
+
+    rect rgb(240,235,255)
+        Note over U,AS: ② 发起授权
+        U-&gt;&gt;B: 点击连接第三方账户
+        B-&gt;&gt;C: 开始授权
+        C-&gt;&gt;C: 生成 State、Nonce、Verifier
+        C-&gt;&gt;C: 计算 Challenge
+        C--&gt;&gt;B: 跳转到授权服务器
+
+        B-&gt;&gt;AS: Client ID + Scope + Redirect URI
+        B-&gt;&gt;AS: State + Nonce + Challenge
+    end
+
+    rect rgb(255,245,220)
+        Note over U,AS: ③ 用户认证与同意
+        AS--&gt;&gt;B: 登录与授权页面
+        U-&gt;&gt;AS: 认证并同意
+        AS--&gt;&gt;B: Code + State
+        B-&gt;&gt;C: Code + State
+        C-&gt;&gt;C: 验证 State
+    end
+
+    rect rgb(220,250,230)
+        Note over C,AS: ④ 后端兑换令牌
+        C-&gt;&gt;AS: Code + Verifier + Redirect URI + 客户端认证
+        AS-&gt;&gt;AS: 校验并消费 Code
+        AS--&gt;&gt;C: Access Token + Refresh Token + ID Token
+        C-&gt;&gt;C: 验证 ID Token 和 Nonce
+        C--&gt;&gt;B: 建立本地 Session
+    end
+
+    rect rgb(225,245,255)
+        Note over B,RS: ⑤ 访问资源
+        B-&gt;&gt;C: 本地 Session Cookie
+        C-&gt;&gt;RS: Access Token
+        RS-&gt;&gt;RS: 验证受众、时效及权限
+        RS--&gt;&gt;C: 资源数据
+        C--&gt;&gt;B: 展示资源
+    end
+
+    rect rgb(255,235,235)
+        Note over C,AS: ⑥ 令牌续期
+        C-&gt;&gt;AS: Refresh Token + 客户端认证
+        AS-&gt;&gt;AS: 校验并轮换 Refresh Token
+        AS--&gt;&gt;C: 新 Access Token + 新 Refresh Token
+    end</code></pre>
+
+<hr>
+<h1><span id="%E5%9B%9B%E6%89%80%E6%9C%89%E7%BB%84%E4%BB%B6%E7%9A%84%E5%AE%89%E5%85%A8%E8%81%8C%E8%B4%A3%E6%80%BB%E7%BB%93">四、所有组件的安全职责总结</span></h1><p>这是整篇最值得收藏的一张表。</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>核心作用</th>
+<th>主要防御的风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTPS / TLS</td>
+<td>保护传输的机密性和完整性</td>
+<td>网络窃听、传输篡改</td>
+</tr>
+<tr>
+<td>Access Token</td>
+<td>代替用户密码访问资源</td>
+<td>用户主凭证共享</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>限制操作权限</td>
+<td>过度授权</td>
+</tr>
+<tr>
+<td>Client ID</td>
+<td>标识申请授权的应用</td>
+<td>客户端识别不清</td>
+</tr>
+<tr>
+<td>Client Secret</td>
+<td>认证机密客户端</td>
+<td>未经认证的客户端兑换</td>
+</tr>
+<tr>
+<td>Redirect URI</td>
+<td>限制授权响应目的地</td>
+<td>授权结果错误投递</td>
+</tr>
+<tr>
+<td>Authorization Code</td>
+<td>分离前通道与令牌交付</td>
+<td>访问令牌前通道暴露</td>
+</tr>
+<tr>
+<td>Code 一次性</td>
+<td>限制重复兑换</td>
+<td>授权码重放</td>
+</tr>
+<tr>
+<td>State</td>
+<td>关联浏览器会话与授权事务</td>
+<td>OAuth CSRF、事务错配</td>
+</tr>
+<tr>
+<td>PKCE</td>
+<td>绑定发起方与兑换方</td>
+<td>授权码拦截、错误兑换</td>
+</tr>
+<tr>
+<td>Access Token 短有效期</td>
+<td>缩短风险窗口</td>
+<td>长时间凭证滥用</td>
+</tr>
+<tr>
+<td>Refresh Token</td>
+<td>分离访问与续期能力</td>
+<td>长期访问令牌频繁暴露</td>
+</tr>
+<tr>
+<td>Refresh Token Rotation</td>
+<td>限制旧刷新令牌继续使用</td>
+<td>刷新令牌重复使用</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td>限定令牌目标服务</td>
+<td>跨服务令牌误用</td>
+</tr>
+<tr>
+<td>Issuer</td>
+<td>确认可信签发者</td>
+<td>签发者混淆</td>
+</tr>
+<tr>
+<td>DPoP</td>
+<td>将令牌绑定到密钥</td>
+<td>单独泄露令牌后的冒用</td>
+</tr>
+<tr>
+<td>mTLS</td>
+<td>通过客户端证书约束令牌</td>
+<td>非绑定客户端使用令牌</td>
+</tr>
+<tr>
+<td>ID Token</td>
+<td>提供用户身份认证声明</td>
+<td>混淆授权与登录</td>
+</tr>
+<tr>
+<td>Nonce</td>
+<td>绑定认证请求和身份令牌</td>
+<td>身份令牌重放、事务错配</td>
+</tr>
+<tr>
+<td>Token Revocation</td>
+<td>撤销令牌或相关授权</td>
+<td>授权不再需要后的持续访问</td>
+</tr>
+</tbody></table>
+<hr>
+<h1><span id="%E4%BA%94%E6%AF%8F%E7%A7%8D%E5%87%AD%E8%AF%81%E7%A9%B6%E7%AB%9F%E5%BA%94%E8%AF%A5%E7%94%B1%E8%B0%81%E6%8C%81%E6%9C%89">五、每种凭证究竟应该由谁持有？</span></h1><p>以下以推荐的机密 Web 客户端和后端代理架构为例。</p>
+<table>
+<thead>
+<tr>
+<th>凭证</th>
+<th align="center">浏览器</th>
+<th align="center">客户端后端</th>
+<th align="center">授权服务器</th>
+<th align="center">资源服务器</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户密码</td>
+<td align="center">登录输入时</td>
+<td align="center">❌</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>Client ID</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">可能</td>
+</tr>
+<tr>
+<td>Client Secret</td>
+<td align="center">❌</td>
+<td align="center">✅</td>
+<td align="center">验证或管理</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>State</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">原样返回</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>Nonce</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>Code Challenge</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>Code Verifier</td>
+<td align="center">❌</td>
+<td align="center">✅</td>
+<td align="center">兑换时</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>Authorization Code</td>
+<td align="center">临时</td>
+<td align="center">临时</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>Access Token</td>
+<td align="center">❌</td>
+<td align="center">✅</td>
+<td align="center">签发</td>
+<td align="center">✅</td>
+</tr>
+<tr>
+<td>Refresh Token</td>
+<td align="center">❌</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>ID Token</td>
+<td align="center">通常不需要</td>
+<td align="center">✅</td>
+<td align="center">签发</td>
+<td align="center">不作为 API 凭证</td>
+</tr>
+<tr>
+<td>本地 Session Cookie</td>
+<td align="center">✅</td>
+<td align="center">验证</td>
+<td align="center">❌</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td>DPoP 私钥</td>
+<td align="center">❌</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+<td align="center">❌</td>
+</tr>
+</tbody></table>
+<p>这里的“持有”包括必要时接收或处理，不意味着服务器应该永久保存这些凭证的明文。</p>
+<p>原生客户端和纯前端应用的凭证存储位置会有所不同。</p>
+<hr>
+<h1><span id="%E5%85%ADoauth-20-%E7%9A%84%E5%87%A0%E7%A7%8D%E6%8E%88%E6%9D%83%E6%A8%A1%E5%BC%8F">六、OAuth 2.0 的几种授权模式</span></h1><p>理解了前面的安全演进之后，就很容易理解为什么现代 OAuth 更倾向于授权码模式。</p>
+<h2><span id="61-authorization-code--pkce%E6%8E%A8%E8%8D%90">6.1 Authorization Code + PKCE（推荐）</span></h2><pre><code class="hljs mermaid">flowchart LR
+    U["用户"] --&gt; AS["授权服务器"]
+    AS --&gt;|"Code"| C["客户端"]
+    C --&gt;|"Code + Verifier"| AS
+    AS --&gt;|"Token"| C
+    C --&gt; RS["资源服务器"]</code></pre>
+
+<p>适用于：</p>
+<ul>
+<li>Web 应用。</li>
+<li>移动应用。</li>
+<li>桌面应用。</li>
+<li>SPA（结合适当的安全架构）。</li>
+</ul>
+<p>这是有用户参与时的主流推荐模式。</p>
+<h2><span id="62-implicit-grant%E4%B8%8D%E6%8E%A8%E8%8D%90">6.2 Implicit Grant（不推荐）</span></h2><pre><code class="hljs mermaid">flowchart LR
+    AS["授权服务器"] --&gt;|"直接返回 Access Token"| B["浏览器"]
+    B --&gt; RS["资源服务器"]</code></pre>
+
+<p>主要问题：</p>
+<ul>
+<li>访问令牌通过前通道交付。</li>
+<li>更大的凭证暴露面。</li>
+<li>缺少授权码兑换阶段提供的保护。</li>
+</ul>
+<p>现代应用应优先选择 Authorization Code + PKCE。</p>
+<h2><span id="63-resource-owner-password-credentials%E4%B8%8D%E5%BA%94%E4%BD%BF%E7%94%A8">6.3 Resource Owner Password Credentials（不应使用）</span></h2><p>也叫 Password Grant，密码模式。</p>
+<pre><code class="hljs mermaid">flowchart LR
+    U["用户"] --&gt;|"用户名和密码"| C["第三方客户端"]
+    C --&gt;|"用户名和密码"| AS["授权服务器"]
+    AS --&gt;|"Access Token"| C</code></pre>
+
+<p>这几乎退回到我们第 0 回合的设计。</p>
+<p>主要问题：</p>
+<ul>
+<li>客户端直接接触用户密码。</li>
+<li>扩大用户凭证暴露范围。</li>
+<li>不适合现代多因素认证、通行密钥和联合身份认证。</li>
+<li>破坏授权与身份凭证隔离的设计目标。</li>
+</ul>
+<p>现代 OAuth 安全最佳实践明确要求不使用这种模式。</p>
+<h2><span id="64-client-credentials%E6%9C%BA%E5%99%A8%E5%AF%B9%E6%9C%BA%E5%99%A8">6.4 Client Credentials（机器对机器）</span></h2><p>如果整个过程根本没有用户，例如：</p>
+<blockquote>
+<p>后台订单系统需要调用内部库存服务。</p>
+</blockquote>
+<p>此时应用代表的是自己，而不是某个用户。</p>
+<pre><code class="hljs mermaid">sequenceDiagram
+    participant C as 订单服务
+    participant AS as 授权服务器
+    participant RS as 库存服务
+
+    C-&gt;&gt;AS: 客户端认证 + grant_type=client_credentials
+    AS-&gt;&gt;AS: 验证服务身份及权限
+    AS--&gt;&gt;C: Access Token
+
+    C-&gt;&gt;RS: Access Token
+    RS--&gt;&gt;C: 库存数据</code></pre>
+
+<p>这种模式不需要：</p>
+<ul>
+<li>用户登录。</li>
+<li>用户浏览器。</li>
+<li>Redirect URI。</li>
+<li>Authorization Code。</li>
+<li>State。</li>
+<li>PKCE。</li>
+</ul>
+<p>因为它不存在需要通过用户浏览器完成的委托授权事务。</p>
+<hr>
+<h1><span id="%E4%B8%83oauth-%E7%9A%84%E6%9C%AC%E8%B4%A8%E5%BB%BA%E7%AB%8B%E4%B8%80%E7%B3%BB%E5%88%97%E5%8F%AF%E4%BF%A1%E7%BB%91%E5%AE%9A">七、OAuth 的本质：建立一系列可信绑定</span></h1><p>如果你从安全架构的角度重新观察整个协议，会发现 OAuth 并不是简单地发放几个 Token。</p>
+<p>它实际上是在不断建立各种对象之间的<strong>可信绑定关系</strong>。</p>
+<pre><code class="hljs mermaid">flowchart TD
+    U["用户"]
+
+    U --&gt;|"登录认证"| AUTH["用户身份"]
+    AUTH --&gt;|"同意授权"| GRANT["授权许可"]
+
+    CLIENT["Client ID"] --&gt; GRANT
+    SCOPE["Scope"] --&gt; GRANT
+    URI["Redirect URI"] --&gt; GRANT
+
+    GRANT --&gt; CODE["Authorization Code"]
+
+    PKCE["PKCE Challenge"] --&gt; CODE
+    CODE --&gt;|"验证 Verifier"| TOKEN["Access Token"]
+
+    AUD["Audience"] --&gt; TOKEN
+    EXP["Expiration"] --&gt; TOKEN
+    KEY["可选的密钥绑定"] --&gt; TOKEN
+
+    TOKEN --&gt; API["资源访问"]
+
+    SESSION["本地浏览器会话"] --&gt; STATE["State"]
+    STATE --&gt;|"事务关联"| GRANT
+
+    NONCE["Nonce"] --&gt; ID["ID Token"]
+    AUTH --&gt; ID
+    ID --&gt; LOGIN["客户端登录身份"]</code></pre>
+
+<p>每一个组件都在回答一个不同的安全问题：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><code class="hljs text">用户是谁？<br>    → 用户认证 / OIDC<br><br>应用是谁？<br>    → Client ID<br><br>如何证明应用身份？<br>    → Client Secret / 其他客户端认证<br><br>用户允许应用做什么？<br>    → Scope<br><br>授权结果应该送到哪里？<br>    → Redirect URI<br><br>这个响应是否属于当前授权事务？<br>    → State<br><br>如何避免直接通过浏览器交付访问令牌？<br>    → Authorization Code<br><br>如何证明兑换方与发起方有关联？<br>    → PKCE<br><br>如何证明身份令牌属于本次认证？<br>    → Nonce<br><br>哪个服务可以接受令牌？<br>    → Audience<br><br>令牌可以使用多久？<br>    → Expiration<br><br>过期后如何继续访问？<br>    → Refresh Token<br><br>如何发现刷新令牌被重复使用？<br>    → Refresh Token Rotation<br><br>如何让令牌不能仅凭持有就被使用？<br>    → DPoP / mTLS<br><br>用户如何终止授权？<br>    → Revocation<br></code></pre></td></tr></tbody></table></figure>
+
+<p><strong>OAuth 安全性的核心不是某一个凭证有多复杂，而是每一个凭证都被正确地绑定到了对应的用户、客户端、授权事务、接收方、权限范围和生命周期。</strong></p>
+<hr>
+<h1><span id="%E5%85%AB%E6%8E%A8%E8%8D%90%E8%BF%9B%E4%B8%80%E6%AD%A5%E9%98%85%E8%AF%BB%E7%9A%84%E6%A0%87%E5%87%86">八、推荐进一步阅读的标准</span></h1><p>如果你想从协议规范角度继续深入，建议按照下面的顺序阅读。</p>
+<table>
+<thead>
+<tr>
+<th>标准</th>
+<th>内容</th>
+<th>推荐程度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc6749">RFC 6749</a></td>
+<td>OAuth 2.0 核心协议</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc6750">RFC 6750</a></td>
+<td>Bearer Token 的使用</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc7636">RFC 7636</a></td>
+<td>PKCE</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9700">RFC 9700</a></td>
+<td>OAuth 2.0 现代安全最佳实践</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a></td>
+<td>OIDC、ID Token、Nonce</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc7009">RFC 7009</a></td>
+<td>Token 撤销</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc7662">RFC 7662</a></td>
+<td>Token 内省</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc8707">RFC 8707</a></td>
+<td>指定目标资源服务器</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9068">RFC 9068</a></td>
+<td>JWT Access Token 规范</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9449">RFC 9449</a></td>
+<td>DPoP</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc8705">RFC 8705</a></td>
+<td>OAuth mTLS</td>
+<td>★★★★</td>
+</tr>
+</tbody></table>
+<p>尤其推荐 <strong>RFC 9700</strong>。原始 OAuth 2.0 核心规范发布于 2012 年，其中部分曾经允许的授权模式，已经不再符合现代安全最佳实践。学习 OAuth 时，应该将核心协议和现代安全规范结合起来，而不是简单照搬早期教程。</p>
+<!-- hexo injector body_end start -->
+<button id="color-rotate-btn" title="旋转配色"></button>
+<script>
+(function() {
+  // 原始 7 色（来自 _config.kira.yml）
+  var baseColors = [
+    [49, 174, 255],   // 1: 蓝
+    [255, 78, 106],   // 2: 粉红
+    [255, 185, 0],    // 3: 黄
+    [51, 213, 122],   // 4: 绿
+    [0, 219, 255],    // 5: 青
+    [255, 69, 0],     // 6: 红橙
+    [144, 144, 255]   // 7: 紫
+  ];
+  var rotateStep = 30;
+  var currentHue = parseInt(localStorage.getItem('kira-color-hue') || '0', 10);
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h, s, l = (max + min) / 2;
+    if (max === min) { h = s = 0; }
+    else {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+        case g: h = ((b - r) / d + 2) / 6; break;
+        case b: h = ((r - g) / d + 4) / 6; break;
+      }
+    }
+    return [h * 360, s * 100, l * 100];
+  }
+
+  function hslToRgb(h, s, l) {
+    h /= 360; s /= 100; l /= 100;
+    var r, g, b;
+    if (s === 0) { r = g = b = l; }
+    else {
+      function hue2rgb(p, q, t) {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      }
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1/3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1/3);
+    }
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+  }
+
+  function applyColors() {
+    var root = document.documentElement;
+    for (var i = 0; i < 7; i++) {
+      var hsl = rgbToHsl(baseColors[i][0], baseColors[i][1], baseColors[i][2]);
+      var newH = (hsl[0] + currentHue) % 360;
+      var rgb = hslToRgb(newH, hsl[1], hsl[2]);
+      var fg = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+      var bg = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.25)';
+      root.style.setProperty('--rainbow-fg' + (i + 1), fg);
+      root.style.setProperty('--rainbow-bg' + (i + 1), bg);
+    }
+
+    // 主题色 (color1) 旋转后同步到全局变量
+    var c1hsl = rgbToHsl(baseColors[0][0], baseColors[0][1], baseColors[0][2]);
+    var c1newH = (c1hsl[0] + currentHue) % 360;
+    var c1rgb = hslToRgb(c1newH, c1hsl[1], c1hsl[2]);
+    root.style.setProperty('--theme-color', 'rgb(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ')');
+    root.style.setProperty('--theme-bg', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.25)');
+    root.style.setProperty('--theme-bg2', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.85)');
+    root.style.setProperty('--theme-bg3', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.1)');
+    root.style.setProperty('--theme-rgb', c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2]);
+  }
+
+  document.getElementById('color-rotate-btn').addEventListener('click', function() {
+    currentHue = (currentHue + rotateStep) % 360;
+    localStorage.setItem('kira-color-hue', currentHue);
+    applyColors();
+  });
+
+  applyColors();
+})();
+</script>
+
+<div id="landlord">
+    <div class="message" style="opacity:0"></div>
+    <canvas id="live2d" width="280" height="250" class="live2d"></canvas>
+    <div class="hide-button">隐藏</div>
+    <div class="costume-button" id="costume-btn">换装</div>
+    <form class="costume-selector" id="costume-selector">
+        <label for="costume-number">服装</label>
+        <input id="costume-number" type="number" min="1" step="1" inputmode="numeric" aria-label="选择服装编号">
+        <span id="costume-total"></span>
+    </form>
+</div>
+<script src="https://cdn.bootcss.com/jquery/2.2.4/jquery.min.js"></script>
+<script>
+    var message_Path = '/live2d/';
+    var home_Path = 'https://burpow.xyz';
+</script>
+<script src="/live2d/js/live2d.js"></script>
+<script src="/live2d/js/message.js"></script>
+<script>
+    // 换装按钮跟随 #landlord 悬停显示/隐藏
+    $(".costume-button, .costume-selector").fadeOut(0);
+    $("#landlord").hover(
+        function() { $(".costume-button, .costume-selector").fadeIn(600); },
+        function() { $(".costume-button, .costume-selector").fadeOut(600); }
+    );
+</script>
+<script>
+(function() {
+    var modelJsonPath = '/live2d/model/tia/model.json';
+    var textures = [];
+    var storageKey = 'live2d-tia-costume-index';
+    var storedIndex = parseInt(localStorage.getItem(storageKey), 10);
+    var currentIndex = Number.isInteger(storedIndex) && storedIndex >= 0 ? storedIndex : 0;
+    var selectedIndex = currentIndex;
+
+    function applySelectedCostume(json) {
+        if (selectedIndex < 0 || selectedIndex >= json.textures.length) return json;
+
+        json.textures = [json.textures[selectedIndex]];
+        return json;
+    }
+
+    function isModelJsonUrl(url) {
+        try {
+            return new URL(url, window.location.href).pathname === modelJsonPath;
+        } catch (error) {
+            return url === modelJsonPath;
+        }
+    }
+
+    // 运行库通过 XMLHttpRequest 读取 model.json。每次仅返回当前服装纹理，
+    // 避免重新加载完整 textures 列表；请求 URL 保持不变，其他相对资源仍可正确解析。
+    var nativeOpen = XMLHttpRequest.prototype.open;
+    var nativeSend = XMLHttpRequest.prototype.send;
+    var nativeResponse = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'response');
+
+    XMLHttpRequest.prototype.open = function(method, url) {
+        this._live2dModelJson = isModelJsonUrl(url);
+        return nativeOpen.apply(this, arguments);
+    };
+
+    XMLHttpRequest.prototype.send = function() {
+        if (this._live2dModelJson && selectedIndex >= 0 && nativeResponse) {
+            var xhr = this;
+            var originalResponse = nativeResponse.get;
+            Object.defineProperty(xhr, 'response', {
+                configurable: true,
+                get: function() {
+                    var response = originalResponse.call(xhr);
+                    if (!response || xhr._live2dCostumeResponse) return response;
+
+                    try {
+                        var source = new TextDecoder('utf-8').decode(response);
+                        var json = JSON.parse(source);
+                        json = applySelectedCostume(json);
+                        xhr._live2dCostumeResponse = new TextEncoder().encode(JSON.stringify(json)).buffer;
+                        return xhr._live2dCostumeResponse;
+                    } catch (error) {
+                        return response;
+                    }
+                }
+            });
+        }
+        return nativeSend.apply(this, arguments);
+    };
+
+    // 首屏仍使用真实 model.json；若保存过选择，拦截器会先调整其 textures 顺序。
+    loadlive2d('live2d', modelJsonPath);
+
+    var selector = document.getElementById('costume-selector');
+    var numberInput = document.getElementById('costume-number');
+    var totalLabel = document.getElementById('costume-total');
+
+    function syncCostumeInput() {
+        if (!textures.length) return;
+        numberInput.max = textures.length;
+        numberInput.value = currentIndex + 1;
+        totalLabel.textContent = '/ ' + textures.length;
+    }
+
+    function selectCostume(number) {
+        if (!textures.length) return;
+
+        var parsed = Number(number);
+        if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) {
+            syncCostumeInput();
+            return;
+        }
+
+        var normalized = Math.min(Math.max(parsed, 1), textures.length);
+        var nextIndex = normalized - 1;
+        syncCostumeInput();
+        numberInput.value = normalized;
+
+        if (nextIndex === currentIndex && selectedIndex === nextIndex) return;
+
+        currentIndex = nextIndex;
+        selectedIndex = nextIndex;
+        localStorage.setItem(storageKey, String(selectedIndex));
+        loadlive2d('live2d', modelJsonPath);
+
+        if (typeof showMessage === 'function') {
+            var name = textures[currentIndex].replace('textures/', '').replace('.png', '');
+            showMessage('换装成功：' + name, 3000);
+        }
+    }
+
+    fetch(modelJsonPath)
+        .then(function(response) { return response.json(); })
+        .then(function(json) {
+            textures = json.textures || [];
+            if (currentIndex >= textures.length) {
+                currentIndex = 0;
+                selectedIndex = -1;
+                localStorage.removeItem(storageKey);
+            }
+            syncCostumeInput();
+        })
+        .catch(function() {});
+
+    document.getElementById('costume-btn').addEventListener('click', function() {
+        if (!textures.length) return;
+        selectCostume((currentIndex + 1) % textures.length + 1);
+    });
+
+    selector.addEventListener('submit', function(event) {
+        event.preventDefault();
+        selectCostume(numberInput.value);
+    });
+
+    numberInput.addEventListener('change', function() {
+        selectCostume(numberInput.value);
+    });
+})();
+</script>
+
+<script>
+(function () {
+  function buildToc() {
+    var post = document.querySelector('.kira-main-content > .kira-post');
+    if (!post) return;
+    var article = post.querySelector('article');
+    var rightColumn = document.querySelector('.kira-right-column');
+    if (!article || !rightColumn) return;
+
+    // 收集正文标题：kira-toc 给标题内部套了 <span id="...">，优先用它作锚点
+    var nodes = article.querySelectorAll('h1, h2, h3, h4');
+    var headings = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var h = nodes[i];
+      if (h.closest('.kira-post-cover')) continue;
+      if (h.closest('figure.highlight')) continue;
+      var target = h.querySelector('span[id]') || (h.id ? h : null);
+      if (!target) continue;
+      var text = h.textContent.replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      headings.push({
+        el: h,
+        target: target,
+        text: text,
+        level: parseInt(h.tagName.charAt(1), 10)
+      });
+    }
+    if (headings.length < 2) return;
+
+    // 以正文里最高级的标题作为缩进基准，避免 h2/h3 文章整体缩进过深
+    var minLevel = 6;
+    for (var j = 0; j < headings.length; j++) {
+      if (headings[j].level < minLevel) minLevel = headings[j].level;
+    }
+
+    var aside = document.createElement('aside');
+    aside.id = 'kira-toc';
+    aside.className = 'kira-toc';
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'kira-toc-toggle';
+    toggle.title = '文章大纲';
+    toggle.setAttribute('aria-label', '展开文章大纲');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<i class="kirafont icon-unordered-list"></i>';
+    aside.appendChild(toggle);
+
+    var panel = document.createElement('nav');
+    panel.className = 'kira-toc-panel';
+    panel.setAttribute('aria-label', '文章大纲');
+
+    var header = document.createElement('div');
+    header.className = 'kira-toc-header';
+    var title = document.createElement('span');
+    title.className = 'kira-toc-title';
+    title.innerHTML = '<i class="kirafont icon-unordered-list"></i>文章大纲';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kira-toc-close';
+    closeBtn.setAttribute('aria-label', '收起文章大纲');
+    closeBtn.innerHTML = '<i class="kirafont icon-close"></i>';
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    panel.appendChild(header);
+
+    var list = document.createElement('ul');
+    list.className = 'kira-toc-list';
+
+    var items = [];
+    headings.forEach(function (item, index) {
+      var li = document.createElement('li');
+      li.className = 'kira-toc-item kira-toc-level-' + (item.level - minLevel + 1);
+      var a = document.createElement('a');
+      a.className = 'kira-toc-link';
+      a.href = '#' + item.target.id;
+      a.textContent = item.text;
+      a.title = item.text;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        goTo(index);
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+      items.push({ li: li, link: a, heading: item });
+    });
+
+    panel.appendChild(list);
+    aside.appendChild(panel);
+    rightColumn.insertBefore(aside, rightColumn.firstChild);
+    document.body.classList.add('kira-toc-ready');
+
+    var activeIndex = -1;
+
+    function scrollItemIntoView(index) {
+      var listRect = list.getBoundingClientRect();
+      if (!listRect.height) return;
+      var itemRect = items[index].li.getBoundingClientRect();
+      if (itemRect.top < listRect.top) {
+        list.scrollTop -= listRect.top - itemRect.top + 12;
+      } else if (itemRect.bottom > listRect.bottom) {
+        list.scrollTop += itemRect.bottom - listRect.bottom + 12;
+      }
+    }
+
+    function setActive(index) {
+      if (index === activeIndex || index < 0 || index >= items.length) return;
+      if (activeIndex >= 0) items[activeIndex].li.classList.remove('active');
+      activeIndex = index;
+      items[index].li.classList.add('active');
+      scrollItemIntoView(index);
+    }
+
+    function updateActive() {
+      var offset = 140;
+      var current = 0;
+      var scrollingEl = document.scrollingElement || document.documentElement;
+      var atBottom =
+        window.innerHeight + (window.pageYOffset || scrollingEl.scrollTop || 0) >=
+        scrollingEl.scrollHeight - 2;
+      if (atBottom) {
+        current = items.length - 1;
+      } else {
+        for (var k = 0; k < items.length; k++) {
+          var rect = items[k].heading.target.getBoundingClientRect();
+          if (rect.top - offset <= 0) {
+            current = k;
+          } else {
+            break;
+          }
+        }
+      }
+      setActive(current);
+    }
+
+    function isOverlay() {
+      return window.matchMedia('(max-width: 1365px)').matches;
+    }
+
+    function setOpen(open) {
+      document.body.classList.toggle('kira-toc-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function goTo(index) {
+      items[index].heading.target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+      setActive(index);
+      if (isOverlay()) setOpen(false);
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!document.body.classList.contains('kira-toc-open'));
+    });
+    closeBtn.addEventListener('click', function () {
+      setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.keyCode === 27) setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!isOverlay()) return;
+      if (!document.body.classList.contains('kira-toc-open')) return;
+      if (aside.contains(e.target)) return;
+      setOpen(false);
+    });
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        updateActive();
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener(
+      'scroll',
+      function (e) {
+        if (aside.contains(e.target)) return;
+        onScroll();
+      },
+      true
+    );
+
+    updateActive();
+    window.addEventListener('load', updateActive);
+    setTimeout(updateActive, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildToc);
+  } else {
+    buildToc();
+  }
+})();
+</script>
+<script>
+  (function() {
+    var originalTitle = document.title;
+    var messages = [
+      '你去哪了？快回来~ (｡•́︿•̀｡)',
+      '别走嘛，再看看吧 (✿◡‿◡)',
+      '想我了吗？ (づ｡◕‿‿◕｡)づ',
+      '主人去哪里了？这里好黑呀... (qwq)',
+      '你不在，我的代码都要枯萎了... (._.)',
+      '喂！你是不是偷偷去看别的网站了？ (눈_눈)',
+      '小心我顺着网线爬过去！ (╯°Д°)╯︵ ┻━┻',
+      '这里有一只落单的看板娘，快来领走！ (・ω・)ノ',
+      'Σ(っ °Д °;)っ 网站要崩溃啦，快回来！',
+      '你不在的时候，我都在偷偷学习JS呢！ (•̀ᴗ•́)و✧',
+      '这里长草了...你还不回来除草吗？ (_)'
+    ];
+    var randomMsg = messages[Math.floor(Math.random() * messages.length)];
+
+    var returnMsgs = [
+      '刚才有没有想我呀？(ﾉ◕ヮ◕)ﾉ*:・ﾟ✧',
+      '你终于回来了！(｡♥‿♥｡)',
+      '想死你啦！快来玩~ (★ ω ★)',
+      '回来啦？我一直在等你哦 (*/ω＼*)',
+      '嘿嘿，我就知道你会回来的 (≧∇≦)ﾉ',
+      '系统提示：您的看板娘已重新连接！',
+      '你不在的时候，网页都变慢了，不信你试试？',
+    ];
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        document.title = randomMsg;
+      } else {
+        document.title = returnMsgs[Math.floor(Math.random() * returnMsgs.length)];
+        setTimeout(function() {
+          document.title = originalTitle;
+        }, 5000);
+      }
+    });
+  })();
+  </script><!-- hexo injector body_end end --></body></html>
+	</article>
+
+	 
+    <div class="kira-post-copyright">
+        <strong>本文作者：</strong>burpow<br>
+        <strong>本文链接：</strong><a href="https://burpow.xyz/2026/12/26/%E4%BB%8E%E9%9B%B6%E6%8E%A8%E5%AF%BC%20OAuth%202.0%EF%BC%9A%E4%B8%80%E5%9C%BA%E6%8E%88%E6%9D%83%E4%B8%8E%E5%AE%89%E5%85%A8%E7%9A%84%E6%94%BB%E9%98%B2%E6%BC%94%E8%BF%9B/" title="https:&#x2F;&#x2F;burpow.xyz&#x2F;2026&#x2F;12&#x2F;26&#x2F;从零推导 OAuth 2.0：一场授权与安全的攻防演进&#x2F;" target="_blank" rel="noopener">https:&#x2F;&#x2F;burpow.xyz&#x2F;2026&#x2F;12&#x2F;26&#x2F;从零推导 OAuth 2.0：一场授权与安全的攻防演进&#x2F;</a><br>
+        
+            <strong>版权声明：</strong>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/cn/deed.zh" target="_blank">CC BY-NC-SA 3.0 CN</a> 协议进行许可
+        
+    </div>
+
+  
+	<div class="kira-post-nav">
+		<nav class="post-nav">
+			
+		</nav>
+	</div>
+	
+	<div class="kira-post-meta kira-rainbow">
+		
+		
+			<a class="kirafont icon-tag-fill -none-link" href="/tags/OAuth/" rel="tag">OAuth</a> <a class="kirafont icon-tag-fill -none-link" href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" rel="tag">网络安全</a>
+		
+	</div>
+	
+	<div class="kira-post-footer">
+		
+
+		
+	</div>
+	
+</div>
+
+				</div>
+			</div>
+			<div class="kira-right-column">
+	<a onclick="document.querySelector('#kira-top-header').scrollIntoView({behavior: 'smooth'});" class="kira-backtotop" aria-label="回到顶部" title="回到顶部">
+		<button class="mdui-fab mdui-ripple">
+			<i class="kirafont icon-caret-up"></i>
+		</button>
+	</a>
+</div>
+
+		</div>
+	</body>
+</html>

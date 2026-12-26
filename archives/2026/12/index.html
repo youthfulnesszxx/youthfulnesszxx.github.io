@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html 
+	lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		
+<link rel="stylesheet" href="/css/layout.css">
+
+		
+		<title> 文章归档：2026/12 -  爆米花苞の小窝</title>
+		<!-- <link rel="stylesheet" href="https://unpkg.com/mdui@1.0.2/dist/css/mdui.min.css" /> -->
+		<!-- <script src="https://unpkg.com/mdui@1.0.2/dist/js/mdui.min.js"></script> -->
+		
+<link rel="stylesheet" href="/lib/mdui/mdui.min.css">
+
+		
+<script src="/lib/mdui/mdui.min.js"></script>
+
+		<!-- lazyload -->
+		
+<script src="/lib/lazysizes.js"></script>
+
+		<!-- smooth-scrolling -->
+		
+<script src="/lib/smooth-scrolling.js"></script>
+
+		<!-- highlight -->
+		
+<link rel="stylesheet" href="/lib/highlight/atom-one-dark.min.css">
+
+		
+<script src="/lib/highlight/highlight.min.js"></script>
+
+		<!-- 预置 kiraicon -->
+		
+<link rel="stylesheet" href="/lib/iconfont/iconfont.css">
+
+		
+		<link
+			rel="shortcut icon"
+			href="/images/favicon.jpg"
+			type="image/png"
+		/>
+		
+<link rel="stylesheet" href="/deps/css/APlayer.min.css">
+
+		
+		
+<script src="/deps/js/APlayer.min.js"></script>
+<script src="/deps/js/Meting.min.js"></script>
+
+	<!-- hexo injector head_end start -->
+<style>
+/* 折行后不再需要横向滚动 */
+article .highlight {
+  overflow-x: hidden !important;
+}
+/* 改写后隐藏原来的行号列与表格布局 */
+article .highlight.hl-rewritten td.gutter {
+  display: none !important;
+}
+article .highlight.hl-rewritten td.code {
+  display: block !important;
+  width: 100% !important;
+}
+article .highlight.hl-rewritten td.code pre {
+  white-space: normal !important;
+  overflow: visible !important;
+  padding: 0 6px 0 0 !important;
+}
+article .highlight.hl-rewritten td.code pre code {
+  display: block !important;
+  white-space: normal !important;
+  counter-reset: hl-line;
+}
+/* 每一行：块级、可折行、左侧留出行号宽度 */
+article .highlight .hl-line {
+  position: relative;
+  padding-left: 1.8em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-height: 1.3em;
+  counter-increment: hl-line;
+}
+/* 行号：只出现在逻辑行开头，续行自然没有 */
+article .highlight .hl-line::before {
+  content: counter(hl-line);
+  position: absolute;
+  left: 0;
+  width: 1.2em;
+  text-align: right;
+  color: rgba(171, 178, 191, 0.5);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 供复制按钮识别换行的隐藏 <br> */
+article .highlight .hl-cbr {
+  display: none;
+}
+</style>
+<script>
+(function () {
+  function rewrite(fig) {
+    if (fig.classList.contains('hl-rewritten')) return;
+    var code = fig.querySelector('td.code pre code');
+    if (!code) return;
+
+    var lines = code.innerHTML.split(/<br\s*\/?>/i);
+    // 代码块末尾通常有一个 <br>，split 后多出一个空串
+    if (lines.length && lines[lines.length - 1] === '') lines.pop();
+    if (!lines.length) return;
+
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      out.push('<div class="hl-line">' + lines[i] + '<br class="hl-cbr"></div>');
+    }
+    code.innerHTML = out.join('');
+    fig.classList.add('hl-rewritten');
+  }
+
+  function init() {
+    var blocks = document.querySelectorAll('figure.highlight');
+    for (var i = 0; i < blocks.length; i++) rewrite(blocks[i]);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style>
+/* === 主题色 (color1) 覆盖：侧边栏、文章页、全局 === */
+
+/* 侧边栏头像光晕 */
+.kira-sidebar .kira-avatar { box-shadow: 0 0 2rem var(--theme-bg) !important; }
+/* 侧边栏四个菜单按钮（选中态 + 悬停态） */
+.kira-list-item.true { background: var(--theme-color) !important; box-shadow: 0 2px 12px var(--theme-color) !important; }
+.kira-list-item:hover { background-color: rgba(0, 0, 0, 0.08) !important; }
+/* 侧边栏彩色滚动条 */
+.kira-sidebar scrollbar::-webkit-scrollbar-thumb { background: var(--theme-color) !important; }
+/* 侧边栏小部件标题圆点 */
+.kira-sidebar .kira-widget-title::before { background: var(--theme-color) !important; }
+/* 侧边栏导航链接悬停 */
+.kira-sidebar .kira-widget-wrap .kira-widget .category-list a:hover,
+.kira-sidebar .kira-widget-wrap .kira-widget .archive-list-item a:hover { color: var(--theme-color) !important; }
+/* 侧边栏分类/归档计数 */
+.kira-sidebar .kira-widget-wrap .kira-widget .category-list-count,
+.kira-sidebar .kira-widget-wrap .kira-widget .archive-list-count { background-color: var(--theme-bg3) !important; }
+/* 侧边栏社交链接 */
+.kira-sidebar .kira-social a:hover { color: var(--theme-color) !important; }
+
+/* 文章内容区链接（不影响标题、CodePen、元信息） */
+article a:not(.headerlink):not(.top-jump):not(.post-meta-item):not(.CodePenLink) { color: var(--theme-color) !important; }
+article a:not(.headerlink):not(.top-jump):not(.post-meta-item):not(.CodePenLink):hover { border-bottom-color: var(--theme-color) !important; }
+/* 文章详情页元信息：移除链接图标，颜色由 rainbow 控制 */
+.kira-post-meta a::before { content: none !important; }
+.kira-post-meta a { color: inherit !important; }
+/* 文章列表标记（圆点 + 编号字体跟随背景色） */
+article ul li::before { background: var(--theme-color) !important; }
+article ul li::after { background: var(--theme-bg) !important; }
+article > ol > li::before { color: var(--theme-color) !important; background-color: var(--theme-bg) !important; }
+/* 行内代码字体及背景（仅行内代码，避免半透明主题色盖住代码块） */
+article code { color: var(--theme-color) !important; background-color: var(--theme-bg) !important; }
+/* 代码块内的 code 保持 highlight 主题原色，不叠加主题色底 */
+article pre code,
+article .highlight code {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+/* 首页封面悬停光晕 */
+.kira-post .kira-post-cover:hover { box-shadow: 0 0 15px rgba(var(--theme-rgb), 0.5) !important; }
+/* 二级标题动态线 */
+article h2::after { background: var(--theme-color) !important; }
+
+/* Rainbow 第 1 色覆盖 */
+.kira-rainbow a:nth-child(7n + 1) { background-color: var(--rainbow-bg1) !important; color: var(--rainbow-fg1) !important; }
+.kira-rainbow a:nth-child(7n + 2) { background-color: var(--rainbow-bg2) !important; color: var(--rainbow-fg2) !important; }
+.kira-rainbow a:nth-child(7n + 3) { background-color: var(--rainbow-bg3) !important; color: var(--rainbow-fg3) !important; }
+.kira-rainbow a:nth-child(7n + 4) { background-color: var(--rainbow-bg4) !important; color: var(--rainbow-fg4) !important; }
+.kira-rainbow a:nth-child(7n + 5) { background-color: var(--rainbow-bg5) !important; color: var(--rainbow-fg5) !important; }
+.kira-rainbow a:nth-child(7n + 6) { background-color: var(--rainbow-bg6) !important; color: var(--rainbow-fg6) !important; }
+.kira-rainbow a:nth-child(7n + 7) { background-color: var(--rainbow-bg7) !important; color: var(--rainbow-fg7) !important; }
+
+/* 色轮按钮 */
+#color-rotate-btn {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  z-index: 9999;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+#color-rotate-btn:hover { opacity: 1; }
+</style>
+<link rel="stylesheet" href="/live2d/css/live2d.css">
+<style>
+article .mermaid {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  text-align: center;
+  background: transparent;
+}
+article .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+</style>
+<script src="/js/mermaid.min.js" defer></script>
+<script>
+(function () {
+  function init() {
+    if (!window.mermaid) return;
+    var codes = document.querySelectorAll('article pre > code.mermaid, article pre > code.language-mermaid');
+    for (var i = 0; i < codes.length; i++) {
+      var code = codes[i];
+      var pre = code.parentNode;
+      var div = document.createElement('div');
+      div.className = 'mermaid';
+      div.textContent = code.textContent;
+      if (pre && pre.parentNode) pre.parentNode.replaceChild(div, pre);
+    }
+    var nodes = document.querySelectorAll('article .mermaid');
+    if (!nodes.length) return;
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true },
+      sequence: { useMaxWidth: true }
+    });
+    window.mermaid.run({ nodes: Array.prototype.slice.call(nodes) });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style>
+article .kira-obsidian-comment {
+  color: #8b929a;
+  background: rgba(140, 146, 154, 0.1);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 0.94em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+article .kira-obsidian-comment code {
+  color: #8b929a !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+</style>
+
+<style>
+/* Chromium / Edge / Safari：用自定义伪元素滚动条 */
+html {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+html::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--theme-color, rgb(49, 174, 255));
+  background-clip: content-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  opacity: 0.85;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-color, rgb(49, 174, 255));
+}
+
+/* Firefox：标准属性（避免覆盖 Chromium 的自定义滚动条样式） */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-color, rgb(49, 174, 255)) rgba(0, 0, 0, 0.06);
+  }
+}
+</style>
+
+<style>
+/* === 文章大纲侧边栏 === */
+#kira-toc {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  pointer-events: auto;
+  font-family: microsoft yahei;
+}
+
+.kira-toc-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 130px);
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 13px;
+  box-shadow: 0 4px 18px rgba(138, 151, 174, 0.28);
+  overflow: hidden;
+}
+
+.kira-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.kira-toc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3d4248;
+  letter-spacing: 0.5px;
+}
+
+.kira-toc-title i {
+  font-size: 17px;
+  color: var(--theme-color, rgb(49, 174, 255));
+}
+
+.kira-toc-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kira-toc-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #555;
+}
+
+.kira-toc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 0 10px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar {
+  display: block;
+  width: 5px;
+}
+
+.kira-toc-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 3px;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-bg2, rgba(49, 174, 255, 0.85));
+}
+
+.kira-toc-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kira-toc-item:first-child {
+  margin-top: 0;
+}
+
+.kira-toc-link {
+  display: block;
+  position: relative;
+  padding: 6px 12px 6px 16px;
+  border-left: 2px solid transparent;
+  color: #6b7178;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+  text-decoration: none !important;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.kira-toc-link:hover {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.kira-toc-level-1 .kira-toc-link {
+  padding-left: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #444a51;
+}
+
+.kira-toc-level-2 .kira-toc-link {
+  padding-left: 28px;
+}
+
+.kira-toc-level-3 .kira-toc-link {
+  padding-left: 40px;
+  font-size: 12.5px;
+}
+
+.kira-toc-level-4 .kira-toc-link {
+  padding-left: 52px;
+  font-size: 12px;
+}
+
+.kira-toc-item.kira-toc-level-1:not(:first-child) {
+  margin-top: 6px;
+}
+
+.kira-toc-item.active > .kira-toc-link {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: var(--theme-bg3, rgba(49, 174, 255, 0.1));
+  border-left-color: var(--theme-color, rgb(49, 174, 255));
+  font-weight: 600;
+}
+
+.kira-toc-toggle {
+  display: none;
+}
+
+/* 点击跳转时给标题留一点上方空隙 */
+article h1 > span[id],
+article h2 > span[id],
+article h3 > span[id],
+article h4 > span[id],
+article h1[id],
+article h2[id],
+article h3[id],
+article h4[id] {
+  scroll-margin-top: 20px;
+}
+
+/* 宽屏：右侧栏加宽，大纲卡片常驻 */
+@media (min-width: 1366px) {
+  body.kira-toc-ready .kira-right-column {
+    width: 236px;
+    padding: 16px 8px 0;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+
+  body.kira-toc-ready .kira-right-column .kira-backtotop {
+    align-self: center;
+  }
+
+  body.kira-toc-ready .kira-toc-close {
+    display: none;
+  }
+}
+
+/* 窄屏：右侧栏保留原宽度，用按钮展开浮层 */
+@media (max-width: 1365px) {
+  #kira-toc {
+    width: auto;
+    align-items: center;
+  }
+
+  .kira-toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.78);
+    color: #555;
+    box-shadow: 0 2px 10px rgba(138, 151, 174, 0.35);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.3s ease;
+  }
+
+  .kira-toc-toggle:hover {
+    background-color: #fff;
+    color: var(--theme-color, rgb(49, 174, 255));
+  }
+
+  .kira-toc-toggle i {
+    font-size: 20px;
+  }
+
+  .kira-toc-panel {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    width: 236px;
+    max-width: calc(100vw - 110px);
+    max-height: min(70vh, calc(100vh - 120px));
+    z-index: 9990;
+    transform: translateY(-50%) translateX(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+  }
+
+  body.kira-toc-open .kira-toc-panel {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .kira-toc-close {
+    display: inline-flex;
+  }
+}
+
+@media print {
+  #kira-toc {
+    display: none !important;
+  }
+}
+</style>
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+	<body>
+		<div
+			class="kira-background"
+			style="background-image: url('/images/background.jpg')"
+		></div>
+		<div class="kira-header">
+    <a
+        class="kira-drawer-button mdui-ripple"
+        title="导航栏"
+        onclick="document.querySelector('.kira-sidebar-modal').classList.add('show');document.querySelector('.kira-sidebar#sidebar').classList.add('show');"
+    >
+        <i class="kirafont icon-menu"></i>
+    </a>
+    <a href="/" title="爆米花苞の小窝">
+        <img
+			src="/images/author.jpg"
+			alt="burpow"
+		/>
+    </a>
+</div>
+		<div class="kira-body">
+			<div class="kira-sidebar" id="sidebar">
+	<div class="kira-avatar mdui-ripple">
+		<a href="/images/author.jpg" title="burpow">
+			<img
+				src="/images/author.jpg"
+				alt="burpow"
+			/>
+		</a>
+	</div>
+	<div class="kira-count">
+		<div><span>文章</span>22</div>
+		<div><span>标签</span>6</div>
+		<div><span>分类</span>0</div>
+	</div>
+	<div class="kira-list">
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/"
+			title="回到首页"
+		>
+			<i
+				class="kirafont
+					
+						icon-home
+					"
+			></i>
+			<div class="kira-list-item-content">
+				回到首页
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/archive.html"
+			title="文章归档"
+		>
+			<i
+				class="kirafont
+					
+						icon-container
+					"
+			></i>
+			<div class="kira-list-item-content">
+				文章归档
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/about.html"
+			title="关于本人"
+		>
+			<i
+				class="kirafont
+					
+						icon-user
+					"
+			></i>
+			<div class="kira-list-item-content">
+				关于本人
+			</div>
+		</a>
+		
+		<a
+			class="kira-list-item mdui-ripple false"
+			href="/friends.html"
+			title="我的朋友"
+		>
+			<i
+				class="kirafont
+					
+						icon-team
+					"
+			></i>
+			<div class="kira-list-item-content">
+				我的朋友
+			</div>
+		</a>
+		
+	</div>
+	<aside id="kira-sidebar">
+		
+			<div class="kira-widget-wrap">
+	<div class="kira-widget kira-social">
+		
+			<a
+				class="mdui-ripple"
+				href="tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=666666&website=www.oicqzone.com"
+				target="_blank"
+				mdui-tooltip="{content: 'QQ'}"
+				style="color: rgb(49, 174, 255); background-color: rgba(49, 174, 255, .1);"
+			>
+				<i
+					class="kirafont
+					
+						icon-QQ
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://space.bilibili.com/2032766147"
+				target="_blank"
+				mdui-tooltip="{content: '哔哩哔哩'}"
+				style="color: rgb(231, 106, 141); background-color: rgba(231, 106, 141, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-bilibili
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://github.com/youthfulnesszxx"
+				target="_blank"
+				mdui-tooltip="{content: 'GitHub'}"
+				style="color: rgb(25, 23, 23); background-color: rgba(25, 23, 23, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-github
+					"
+				></i>
+			</a>
+		
+			<a
+				class="mdui-ripple"
+				href="https://gitee.com/<你的gitee id>"
+				target="_blank"
+				mdui-tooltip="{content: 'Gitee'}"
+				style="color: rgb(165, 15, 15); background-color: rgba(165, 15, 15, .15);"
+			>
+				<i
+					class="kirafont
+					
+						icon-gitee
+					"
+				></i>
+			</a>
+		
+	</div>
+</div>
+
+		
+			
+		
+			
+	<div class="kira-widget-wrap">
+		<div id="randomtagcloud" class="kira-widget tagcloud kira-rainbow">
+			<a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/OAuth/" style="font-size: 10px;">OAuth</a> <a href="/tags/python%E8%8F%9C%E9%B8%9F/" style="font-size: 20px;">python菜鸟</a> <a href="/tags/%E5%8F%96%E8%AF%81/" style="font-size: 15px;">取证</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 10px;">网络安全</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a>
+		</div>
+		
+	</div>
+
+
+		
+			
+	<div class="kira-widget-wrap">
+		<h3 class="kira-widget-title">
+			文章归档
+		</h3>
+		<div class="kira-widget">
+			<ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/">2026</a><span class="archive-list-count">22</span></li></ul>
+		</div>
+	</div>
+
+
+		
+	</aside>
+	<div class="kira-copyright">
+		&copy; 2026
+		<a href="/">burpow</a>
+		Powered by <a href="http://hexo.io/" target="_blank">Hexo</a> &
+		<a href="https://github.com/ch1ny/kira-hexo/" target="_blank">Kira-Hexo</a>
+		<br />
+		
+		<span id="busuanzi_container_site_pv">本站总访问量：<span id="busuanzi_value_site_pv">加载中</span> 次</span><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+	</div>
+	<div style="height: 300px;"></div>
+</div>
+<div
+	class="kira-sidebar-modal"
+	id="sidebar-modal"
+	onclick="(function(self) {
+		self.classList.remove('show');
+		document.querySelector('.kira-sidebar.show#sidebar').classList.remove('show');
+	})(this)"
+></div>
+			<div class="kira-content">
+				<div id="kira-top-header"></div>
+				<div class="kira-main-content">
+					<div class="kira-posts">
+    
+        <div class="kira-post">
+            <a href="/2026/12/26/%E4%BB%8E%E9%9B%B6%E6%8E%A8%E5%AF%BC%20OAuth%202.0%EF%BC%9A%E4%B8%80%E5%9C%BA%E6%8E%88%E6%9D%83%E4%B8%8E%E5%AE%89%E5%85%A8%E7%9A%84%E6%94%BB%E9%98%B2%E6%BC%94%E8%BF%9B/">
+                
+                <div
+                    class="kira-post-cover mdui-ripple"
+                    style="padding-bottom: '56.25%'"
+                >
+                    <img
+                        data-src="/images/cover/22.jpg"
+                        data-sizes="auto"
+                        alt="从零推导 OAuth 2.0：一场授权与安全的攻防演进"
+                        class="lazyload kira-post-cover-image"
+                    />
+                    <h1>从零推导 OAuth 2.0：一场授权与安全的攻防演进</h1>
+                </div>
+                
+            </a>
+
+            <div class="kira-post-meta kira-rainbow">
+                <a>
+                    <i class="kirafont icon-calendar-fill"></i>
+                    2026年12月26日
+                </a>
+                <a>
+                    <i class="kirafont icon-edit-fill"></i>
+                    13.3k 字
+                </a>
+                <a>
+                    <i class="kirafont icon-time-circle-fill"></i>大概
+                    60 分钟
+                </a>
+            </div>
+    
+            
+        </div>
+        <div class="kira-hr"></div>
+    
+</div>
+
+				</div>
+			</div>
+			<div class="kira-right-column">
+	<a onclick="document.querySelector('#kira-top-header').scrollIntoView({behavior: 'smooth'});" class="kira-backtotop" aria-label="回到顶部" title="回到顶部">
+		<button class="mdui-fab mdui-ripple">
+			<i class="kirafont icon-caret-up"></i>
+		</button>
+	</a>
+</div>
+
+		</div>
+	<!-- hexo injector body_end start -->
+<button id="color-rotate-btn" title="旋转配色"></button>
+<script>
+(function() {
+  // 原始 7 色（来自 _config.kira.yml）
+  var baseColors = [
+    [49, 174, 255],   // 1: 蓝
+    [255, 78, 106],   // 2: 粉红
+    [255, 185, 0],    // 3: 黄
+    [51, 213, 122],   // 4: 绿
+    [0, 219, 255],    // 5: 青
+    [255, 69, 0],     // 6: 红橙
+    [144, 144, 255]   // 7: 紫
+  ];
+  var rotateStep = 30;
+  var currentHue = parseInt(localStorage.getItem('kira-color-hue') || '0', 10);
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h, s, l = (max + min) / 2;
+    if (max === min) { h = s = 0; }
+    else {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+        case g: h = ((b - r) / d + 2) / 6; break;
+        case b: h = ((r - g) / d + 4) / 6; break;
+      }
+    }
+    return [h * 360, s * 100, l * 100];
+  }
+
+  function hslToRgb(h, s, l) {
+    h /= 360; s /= 100; l /= 100;
+    var r, g, b;
+    if (s === 0) { r = g = b = l; }
+    else {
+      function hue2rgb(p, q, t) {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      }
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1/3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1/3);
+    }
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+  }
+
+  function applyColors() {
+    var root = document.documentElement;
+    for (var i = 0; i < 7; i++) {
+      var hsl = rgbToHsl(baseColors[i][0], baseColors[i][1], baseColors[i][2]);
+      var newH = (hsl[0] + currentHue) % 360;
+      var rgb = hslToRgb(newH, hsl[1], hsl[2]);
+      var fg = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+      var bg = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.25)';
+      root.style.setProperty('--rainbow-fg' + (i + 1), fg);
+      root.style.setProperty('--rainbow-bg' + (i + 1), bg);
+    }
+
+    // 主题色 (color1) 旋转后同步到全局变量
+    var c1hsl = rgbToHsl(baseColors[0][0], baseColors[0][1], baseColors[0][2]);
+    var c1newH = (c1hsl[0] + currentHue) % 360;
+    var c1rgb = hslToRgb(c1newH, c1hsl[1], c1hsl[2]);
+    root.style.setProperty('--theme-color', 'rgb(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ')');
+    root.style.setProperty('--theme-bg', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.25)');
+    root.style.setProperty('--theme-bg2', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.85)');
+    root.style.setProperty('--theme-bg3', 'rgba(' + c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2] + ',0.1)');
+    root.style.setProperty('--theme-rgb', c1rgb[0] + ',' + c1rgb[1] + ',' + c1rgb[2]);
+  }
+
+  document.getElementById('color-rotate-btn').addEventListener('click', function() {
+    currentHue = (currentHue + rotateStep) % 360;
+    localStorage.setItem('kira-color-hue', currentHue);
+    applyColors();
+  });
+
+  applyColors();
+})();
+</script>
+
+<div id="landlord">
+    <div class="message" style="opacity:0"></div>
+    <canvas id="live2d" width="280" height="250" class="live2d"></canvas>
+    <div class="hide-button">隐藏</div>
+    <div class="costume-button" id="costume-btn">换装</div>
+    <form class="costume-selector" id="costume-selector">
+        <label for="costume-number">服装</label>
+        <input id="costume-number" type="number" min="1" step="1" inputmode="numeric" aria-label="选择服装编号">
+        <span id="costume-total"></span>
+    </form>
+</div>
+<script src="https://cdn.bootcss.com/jquery/2.2.4/jquery.min.js"></script>
+<script>
+    var message_Path = '/live2d/';
+    var home_Path = 'https://burpow.xyz';
+</script>
+<script src="/live2d/js/live2d.js"></script>
+<script src="/live2d/js/message.js"></script>
+<script>
+    // 换装按钮跟随 #landlord 悬停显示/隐藏
+    $(".costume-button, .costume-selector").fadeOut(0);
+    $("#landlord").hover(
+        function() { $(".costume-button, .costume-selector").fadeIn(600); },
+        function() { $(".costume-button, .costume-selector").fadeOut(600); }
+    );
+</script>
+<script>
+(function() {
+    var modelJsonPath = '/live2d/model/tia/model.json';
+    var textures = [];
+    var storageKey = 'live2d-tia-costume-index';
+    var storedIndex = parseInt(localStorage.getItem(storageKey), 10);
+    var currentIndex = Number.isInteger(storedIndex) && storedIndex >= 0 ? storedIndex : 0;
+    var selectedIndex = currentIndex;
+
+    function applySelectedCostume(json) {
+        if (selectedIndex < 0 || selectedIndex >= json.textures.length) return json;
+
+        json.textures = [json.textures[selectedIndex]];
+        return json;
+    }
+
+    function isModelJsonUrl(url) {
+        try {
+            return new URL(url, window.location.href).pathname === modelJsonPath;
+        } catch (error) {
+            return url === modelJsonPath;
+        }
+    }
+
+    // 运行库通过 XMLHttpRequest 读取 model.json。每次仅返回当前服装纹理，
+    // 避免重新加载完整 textures 列表；请求 URL 保持不变，其他相对资源仍可正确解析。
+    var nativeOpen = XMLHttpRequest.prototype.open;
+    var nativeSend = XMLHttpRequest.prototype.send;
+    var nativeResponse = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'response');
+
+    XMLHttpRequest.prototype.open = function(method, url) {
+        this._live2dModelJson = isModelJsonUrl(url);
+        return nativeOpen.apply(this, arguments);
+    };
+
+    XMLHttpRequest.prototype.send = function() {
+        if (this._live2dModelJson && selectedIndex >= 0 && nativeResponse) {
+            var xhr = this;
+            var originalResponse = nativeResponse.get;
+            Object.defineProperty(xhr, 'response', {
+                configurable: true,
+                get: function() {
+                    var response = originalResponse.call(xhr);
+                    if (!response || xhr._live2dCostumeResponse) return response;
+
+                    try {
+                        var source = new TextDecoder('utf-8').decode(response);
+                        var json = JSON.parse(source);
+                        json = applySelectedCostume(json);
+                        xhr._live2dCostumeResponse = new TextEncoder().encode(JSON.stringify(json)).buffer;
+                        return xhr._live2dCostumeResponse;
+                    } catch (error) {
+                        return response;
+                    }
+                }
+            });
+        }
+        return nativeSend.apply(this, arguments);
+    };
+
+    // 首屏仍使用真实 model.json；若保存过选择，拦截器会先调整其 textures 顺序。
+    loadlive2d('live2d', modelJsonPath);
+
+    var selector = document.getElementById('costume-selector');
+    var numberInput = document.getElementById('costume-number');
+    var totalLabel = document.getElementById('costume-total');
+
+    function syncCostumeInput() {
+        if (!textures.length) return;
+        numberInput.max = textures.length;
+        numberInput.value = currentIndex + 1;
+        totalLabel.textContent = '/ ' + textures.length;
+    }
+
+    function selectCostume(number) {
+        if (!textures.length) return;
+
+        var parsed = Number(number);
+        if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) {
+            syncCostumeInput();
+            return;
+        }
+
+        var normalized = Math.min(Math.max(parsed, 1), textures.length);
+        var nextIndex = normalized - 1;
+        syncCostumeInput();
+        numberInput.value = normalized;
+
+        if (nextIndex === currentIndex && selectedIndex === nextIndex) return;
+
+        currentIndex = nextIndex;
+        selectedIndex = nextIndex;
+        localStorage.setItem(storageKey, String(selectedIndex));
+        loadlive2d('live2d', modelJsonPath);
+
+        if (typeof showMessage === 'function') {
+            var name = textures[currentIndex].replace('textures/', '').replace('.png', '');
+            showMessage('换装成功：' + name, 3000);
+        }
+    }
+
+    fetch(modelJsonPath)
+        .then(function(response) { return response.json(); })
+        .then(function(json) {
+            textures = json.textures || [];
+            if (currentIndex >= textures.length) {
+                currentIndex = 0;
+                selectedIndex = -1;
+                localStorage.removeItem(storageKey);
+            }
+            syncCostumeInput();
+        })
+        .catch(function() {});
+
+    document.getElementById('costume-btn').addEventListener('click', function() {
+        if (!textures.length) return;
+        selectCostume((currentIndex + 1) % textures.length + 1);
+    });
+
+    selector.addEventListener('submit', function(event) {
+        event.preventDefault();
+        selectCostume(numberInput.value);
+    });
+
+    numberInput.addEventListener('change', function() {
+        selectCostume(numberInput.value);
+    });
+})();
+</script>
+
+<script>
+(function () {
+  function buildToc() {
+    var post = document.querySelector('.kira-main-content > .kira-post');
+    if (!post) return;
+    var article = post.querySelector('article');
+    var rightColumn = document.querySelector('.kira-right-column');
+    if (!article || !rightColumn) return;
+
+    // 收集正文标题：kira-toc 给标题内部套了 <span id="...">，优先用它作锚点
+    var nodes = article.querySelectorAll('h1, h2, h3, h4');
+    var headings = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var h = nodes[i];
+      if (h.closest('.kira-post-cover')) continue;
+      if (h.closest('figure.highlight')) continue;
+      var target = h.querySelector('span[id]') || (h.id ? h : null);
+      if (!target) continue;
+      var text = h.textContent.replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      headings.push({
+        el: h,
+        target: target,
+        text: text,
+        level: parseInt(h.tagName.charAt(1), 10)
+      });
+    }
+    if (headings.length < 2) return;
+
+    // 以正文里最高级的标题作为缩进基准，避免 h2/h3 文章整体缩进过深
+    var minLevel = 6;
+    for (var j = 0; j < headings.length; j++) {
+      if (headings[j].level < minLevel) minLevel = headings[j].level;
+    }
+
+    var aside = document.createElement('aside');
+    aside.id = 'kira-toc';
+    aside.className = 'kira-toc';
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'kira-toc-toggle';
+    toggle.title = '文章大纲';
+    toggle.setAttribute('aria-label', '展开文章大纲');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<i class="kirafont icon-unordered-list"></i>';
+    aside.appendChild(toggle);
+
+    var panel = document.createElement('nav');
+    panel.className = 'kira-toc-panel';
+    panel.setAttribute('aria-label', '文章大纲');
+
+    var header = document.createElement('div');
+    header.className = 'kira-toc-header';
+    var title = document.createElement('span');
+    title.className = 'kira-toc-title';
+    title.innerHTML = '<i class="kirafont icon-unordered-list"></i>文章大纲';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kira-toc-close';
+    closeBtn.setAttribute('aria-label', '收起文章大纲');
+    closeBtn.innerHTML = '<i class="kirafont icon-close"></i>';
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    panel.appendChild(header);
+
+    var list = document.createElement('ul');
+    list.className = 'kira-toc-list';
+
+    var items = [];
+    headings.forEach(function (item, index) {
+      var li = document.createElement('li');
+      li.className = 'kira-toc-item kira-toc-level-' + (item.level - minLevel + 1);
+      var a = document.createElement('a');
+      a.className = 'kira-toc-link';
+      a.href = '#' + item.target.id;
+      a.textContent = item.text;
+      a.title = item.text;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        goTo(index);
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+      items.push({ li: li, link: a, heading: item });
+    });
+
+    panel.appendChild(list);
+    aside.appendChild(panel);
+    rightColumn.insertBefore(aside, rightColumn.firstChild);
+    document.body.classList.add('kira-toc-ready');
+
+    var activeIndex = -1;
+
+    function scrollItemIntoView(index) {
+      var listRect = list.getBoundingClientRect();
+      if (!listRect.height) return;
+      var itemRect = items[index].li.getBoundingClientRect();
+      if (itemRect.top < listRect.top) {
+        list.scrollTop -= listRect.top - itemRect.top + 12;
+      } else if (itemRect.bottom > listRect.bottom) {
+        list.scrollTop += itemRect.bottom - listRect.bottom + 12;
+      }
+    }
+
+    function setActive(index) {
+      if (index === activeIndex || index < 0 || index >= items.length) return;
+      if (activeIndex >= 0) items[activeIndex].li.classList.remove('active');
+      activeIndex = index;
+      items[index].li.classList.add('active');
+      scrollItemIntoView(index);
+    }
+
+    function updateActive() {
+      var offset = 140;
+      var current = 0;
+      var scrollingEl = document.scrollingElement || document.documentElement;
+      var atBottom =
+        window.innerHeight + (window.pageYOffset || scrollingEl.scrollTop || 0) >=
+        scrollingEl.scrollHeight - 2;
+      if (atBottom) {
+        current = items.length - 1;
+      } else {
+        for (var k = 0; k < items.length; k++) {
+          var rect = items[k].heading.target.getBoundingClientRect();
+          if (rect.top - offset <= 0) {
+            current = k;
+          } else {
+            break;
+          }
+        }
+      }
+      setActive(current);
+    }
+
+    function isOverlay() {
+      return window.matchMedia('(max-width: 1365px)').matches;
+    }
+
+    function setOpen(open) {
+      document.body.classList.toggle('kira-toc-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function goTo(index) {
+      items[index].heading.target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+      setActive(index);
+      if (isOverlay()) setOpen(false);
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!document.body.classList.contains('kira-toc-open'));
+    });
+    closeBtn.addEventListener('click', function () {
+      setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.keyCode === 27) setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!isOverlay()) return;
+      if (!document.body.classList.contains('kira-toc-open')) return;
+      if (aside.contains(e.target)) return;
+      setOpen(false);
+    });
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        updateActive();
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener(
+      'scroll',
+      function (e) {
+        if (aside.contains(e.target)) return;
+        onScroll();
+      },
+      true
+    );
+
+    updateActive();
+    window.addEventListener('load', updateActive);
+    setTimeout(updateActive, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildToc);
+  } else {
+    buildToc();
+  }
+})();
+</script>
+<script>
+  (function() {
+    var originalTitle = document.title;
+    var messages = [
+      '你去哪了？快回来~ (｡•́︿•̀｡)',
+      '别走嘛，再看看吧 (✿◡‿◡)',
+      '想我了吗？ (づ｡◕‿‿◕｡)づ',
+      '主人去哪里了？这里好黑呀... (qwq)',
+      '你不在，我的代码都要枯萎了... (._.)',
+      '喂！你是不是偷偷去看别的网站了？ (눈_눈)',
+      '小心我顺着网线爬过去！ (╯°Д°)╯︵ ┻━┻',
+      '这里有一只落单的看板娘，快来领走！ (・ω・)ノ',
+      'Σ(っ °Д °;)っ 网站要崩溃啦，快回来！',
+      '你不在的时候，我都在偷偷学习JS呢！ (•̀ᴗ•́)و✧',
+      '这里长草了...你还不回来除草吗？ (_)'
+    ];
+    var randomMsg = messages[Math.floor(Math.random() * messages.length)];
+
+    var returnMsgs = [
+      '刚才有没有想我呀？(ﾉ◕ヮ◕)ﾉ*:・ﾟ✧',
+      '你终于回来了！(｡♥‿♥｡)',
+      '想死你啦！快来玩~ (★ ω ★)',
+      '回来啦？我一直在等你哦 (*/ω＼*)',
+      '嘿嘿，我就知道你会回来的 (≧∇≦)ﾉ',
+      '系统提示：您的看板娘已重新连接！',
+      '你不在的时候，网页都变慢了，不信你试试？',
+    ];
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        document.title = randomMsg;
+      } else {
+        document.title = returnMsgs[Math.floor(Math.random() * returnMsgs.length)];
+        setTimeout(function() {
+          document.title = originalTitle;
+        }, 5000);
+      }
+    });
+  })();
+  </script><!-- hexo injector body_end end --></body>
+</html>

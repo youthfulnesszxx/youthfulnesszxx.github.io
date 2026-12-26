@@ -206,7 +206,370 @@ article h2::after { background: var(--theme-color) !important; }
 }
 #color-rotate-btn:hover { opacity: 1; }
 </style>
-<link rel="stylesheet" href="/live2d/css/live2d.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+<link rel="stylesheet" href="/live2d/css/live2d.css">
+<style>
+article .mermaid {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  text-align: center;
+  background: transparent;
+}
+article .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+</style>
+<script src="/js/mermaid.min.js" defer></script>
+<script>
+(function () {
+  function init() {
+    if (!window.mermaid) return;
+    var codes = document.querySelectorAll('article pre > code.mermaid, article pre > code.language-mermaid');
+    for (var i = 0; i < codes.length; i++) {
+      var code = codes[i];
+      var pre = code.parentNode;
+      var div = document.createElement('div');
+      div.className = 'mermaid';
+      div.textContent = code.textContent;
+      if (pre && pre.parentNode) pre.parentNode.replaceChild(div, pre);
+    }
+    var nodes = document.querySelectorAll('article .mermaid');
+    if (!nodes.length) return;
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true },
+      sequence: { useMaxWidth: true }
+    });
+    window.mermaid.run({ nodes: Array.prototype.slice.call(nodes) });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style>
+article .kira-obsidian-comment {
+  color: #8b929a;
+  background: rgba(140, 146, 154, 0.1);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 0.94em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+article .kira-obsidian-comment code {
+  color: #8b929a !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+</style>
+
+<style>
+/* Chromium / Edge / Safari：用自定义伪元素滚动条 */
+html {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+html::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--theme-color, rgb(49, 174, 255));
+  background-clip: content-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  opacity: 0.85;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-color, rgb(49, 174, 255));
+}
+
+/* Firefox：标准属性（避免覆盖 Chromium 的自定义滚动条样式） */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-color, rgb(49, 174, 255)) rgba(0, 0, 0, 0.06);
+  }
+}
+</style>
+
+<style>
+/* === 文章大纲侧边栏 === */
+#kira-toc {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  pointer-events: auto;
+  font-family: microsoft yahei;
+}
+
+.kira-toc-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100vh - 130px);
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 13px;
+  box-shadow: 0 4px 18px rgba(138, 151, 174, 0.28);
+  overflow: hidden;
+}
+
+.kira-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.kira-toc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3d4248;
+  letter-spacing: 0.5px;
+}
+
+.kira-toc-title i {
+  font-size: 17px;
+  color: var(--theme-color, rgb(49, 174, 255));
+}
+
+.kira-toc-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kira-toc-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #555;
+}
+
+.kira-toc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 0 10px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar {
+  display: block;
+  width: 5px;
+}
+
+.kira-toc-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 3px;
+}
+
+.kira-toc-list::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-bg2, rgba(49, 174, 255, 0.85));
+}
+
+.kira-toc-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kira-toc-item:first-child {
+  margin-top: 0;
+}
+
+.kira-toc-link {
+  display: block;
+  position: relative;
+  padding: 6px 12px 6px 16px;
+  border-left: 2px solid transparent;
+  color: #6b7178;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+  text-decoration: none !important;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.kira-toc-link:hover {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.kira-toc-level-1 .kira-toc-link {
+  padding-left: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #444a51;
+}
+
+.kira-toc-level-2 .kira-toc-link {
+  padding-left: 28px;
+}
+
+.kira-toc-level-3 .kira-toc-link {
+  padding-left: 40px;
+  font-size: 12.5px;
+}
+
+.kira-toc-level-4 .kira-toc-link {
+  padding-left: 52px;
+  font-size: 12px;
+}
+
+.kira-toc-item.kira-toc-level-1:not(:first-child) {
+  margin-top: 6px;
+}
+
+.kira-toc-item.active > .kira-toc-link {
+  color: var(--theme-color, rgb(49, 174, 255));
+  background: var(--theme-bg3, rgba(49, 174, 255, 0.1));
+  border-left-color: var(--theme-color, rgb(49, 174, 255));
+  font-weight: 600;
+}
+
+.kira-toc-toggle {
+  display: none;
+}
+
+/* 点击跳转时给标题留一点上方空隙 */
+article h1 > span[id],
+article h2 > span[id],
+article h3 > span[id],
+article h4 > span[id],
+article h1[id],
+article h2[id],
+article h3[id],
+article h4[id] {
+  scroll-margin-top: 20px;
+}
+
+/* 宽屏：右侧栏加宽，大纲卡片常驻 */
+@media (min-width: 1366px) {
+  body.kira-toc-ready .kira-right-column {
+    width: 236px;
+    padding: 16px 8px 0;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+
+  body.kira-toc-ready .kira-right-column .kira-backtotop {
+    align-self: center;
+  }
+
+  body.kira-toc-ready .kira-toc-close {
+    display: none;
+  }
+}
+
+/* 窄屏：右侧栏保留原宽度，用按钮展开浮层 */
+@media (max-width: 1365px) {
+  #kira-toc {
+    width: auto;
+    align-items: center;
+  }
+
+  .kira-toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.78);
+    color: #555;
+    box-shadow: 0 2px 10px rgba(138, 151, 174, 0.35);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.3s ease;
+  }
+
+  .kira-toc-toggle:hover {
+    background-color: #fff;
+    color: var(--theme-color, rgb(49, 174, 255));
+  }
+
+  .kira-toc-toggle i {
+    font-size: 20px;
+  }
+
+  .kira-toc-panel {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    width: 236px;
+    max-width: calc(100vw - 110px);
+    max-height: min(70vh, calc(100vh - 120px));
+    z-index: 9990;
+    transform: translateY(-50%) translateX(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+  }
+
+  body.kira-toc-open .kira-toc-panel {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .kira-toc-close {
+    display: inline-flex;
+  }
+}
+
+@media print {
+  #kira-toc {
+    display: none !important;
+  }
+}
+</style>
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
 
 	<body>
 		<div
@@ -239,8 +602,8 @@ article h2::after { background: var(--theme-color) !important; }
 		</a>
 	</div>
 	<div class="kira-count">
-		<div><span>文章</span>21</div>
-		<div><span>标签</span>4</div>
+		<div><span>文章</span>22</div>
+		<div><span>标签</span>6</div>
 		<div><span>分类</span>0</div>
 	</div>
 	<div class="kira-list">
@@ -384,7 +747,7 @@ article h2::after { background: var(--theme-color) !important; }
 			
 	<div class="kira-widget-wrap">
 		<div id="randomtagcloud" class="kira-widget tagcloud kira-rainbow">
-			<a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/python%E8%8F%9C%E9%B8%9F/" style="font-size: 20px;">python菜鸟</a> <a href="/tags/%E5%8F%96%E8%AF%81/" style="font-size: 15px;">取证</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a>
+			<a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/OAuth/" style="font-size: 10px;">OAuth</a> <a href="/tags/python%E8%8F%9C%E9%B8%9F/" style="font-size: 20px;">python菜鸟</a> <a href="/tags/%E5%8F%96%E8%AF%81/" style="font-size: 15px;">取证</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 10px;">网络安全</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a>
 		</div>
 		
 	</div>
@@ -397,7 +760,7 @@ article h2::after { background: var(--theme-color) !important; }
 			文章归档
 		</h3>
 		<div class="kira-widget">
-			<ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/">2026</a><span class="archive-list-count">21</span></li></ul>
+			<ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/">2026</a><span class="archive-list-count">22</span></li></ul>
 		</div>
 	</div>
 
@@ -739,6 +1102,207 @@ article h2::after { background: var(--theme-color) !important; }
     numberInput.addEventListener('change', function() {
         selectCostume(numberInput.value);
     });
+})();
+</script>
+
+<script>
+(function () {
+  function buildToc() {
+    var post = document.querySelector('.kira-main-content > .kira-post');
+    if (!post) return;
+    var article = post.querySelector('article');
+    var rightColumn = document.querySelector('.kira-right-column');
+    if (!article || !rightColumn) return;
+
+    // 收集正文标题：kira-toc 给标题内部套了 <span id="...">，优先用它作锚点
+    var nodes = article.querySelectorAll('h1, h2, h3, h4');
+    var headings = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var h = nodes[i];
+      if (h.closest('.kira-post-cover')) continue;
+      if (h.closest('figure.highlight')) continue;
+      var target = h.querySelector('span[id]') || (h.id ? h : null);
+      if (!target) continue;
+      var text = h.textContent.replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      headings.push({
+        el: h,
+        target: target,
+        text: text,
+        level: parseInt(h.tagName.charAt(1), 10)
+      });
+    }
+    if (headings.length < 2) return;
+
+    // 以正文里最高级的标题作为缩进基准，避免 h2/h3 文章整体缩进过深
+    var minLevel = 6;
+    for (var j = 0; j < headings.length; j++) {
+      if (headings[j].level < minLevel) minLevel = headings[j].level;
+    }
+
+    var aside = document.createElement('aside');
+    aside.id = 'kira-toc';
+    aside.className = 'kira-toc';
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'kira-toc-toggle';
+    toggle.title = '文章大纲';
+    toggle.setAttribute('aria-label', '展开文章大纲');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<i class="kirafont icon-unordered-list"></i>';
+    aside.appendChild(toggle);
+
+    var panel = document.createElement('nav');
+    panel.className = 'kira-toc-panel';
+    panel.setAttribute('aria-label', '文章大纲');
+
+    var header = document.createElement('div');
+    header.className = 'kira-toc-header';
+    var title = document.createElement('span');
+    title.className = 'kira-toc-title';
+    title.innerHTML = '<i class="kirafont icon-unordered-list"></i>文章大纲';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kira-toc-close';
+    closeBtn.setAttribute('aria-label', '收起文章大纲');
+    closeBtn.innerHTML = '<i class="kirafont icon-close"></i>';
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    panel.appendChild(header);
+
+    var list = document.createElement('ul');
+    list.className = 'kira-toc-list';
+
+    var items = [];
+    headings.forEach(function (item, index) {
+      var li = document.createElement('li');
+      li.className = 'kira-toc-item kira-toc-level-' + (item.level - minLevel + 1);
+      var a = document.createElement('a');
+      a.className = 'kira-toc-link';
+      a.href = '#' + item.target.id;
+      a.textContent = item.text;
+      a.title = item.text;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        goTo(index);
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+      items.push({ li: li, link: a, heading: item });
+    });
+
+    panel.appendChild(list);
+    aside.appendChild(panel);
+    rightColumn.insertBefore(aside, rightColumn.firstChild);
+    document.body.classList.add('kira-toc-ready');
+
+    var activeIndex = -1;
+
+    function scrollItemIntoView(index) {
+      var listRect = list.getBoundingClientRect();
+      if (!listRect.height) return;
+      var itemRect = items[index].li.getBoundingClientRect();
+      if (itemRect.top < listRect.top) {
+        list.scrollTop -= listRect.top - itemRect.top + 12;
+      } else if (itemRect.bottom > listRect.bottom) {
+        list.scrollTop += itemRect.bottom - listRect.bottom + 12;
+      }
+    }
+
+    function setActive(index) {
+      if (index === activeIndex || index < 0 || index >= items.length) return;
+      if (activeIndex >= 0) items[activeIndex].li.classList.remove('active');
+      activeIndex = index;
+      items[index].li.classList.add('active');
+      scrollItemIntoView(index);
+    }
+
+    function updateActive() {
+      var offset = 140;
+      var current = 0;
+      var scrollingEl = document.scrollingElement || document.documentElement;
+      var atBottom =
+        window.innerHeight + (window.pageYOffset || scrollingEl.scrollTop || 0) >=
+        scrollingEl.scrollHeight - 2;
+      if (atBottom) {
+        current = items.length - 1;
+      } else {
+        for (var k = 0; k < items.length; k++) {
+          var rect = items[k].heading.target.getBoundingClientRect();
+          if (rect.top - offset <= 0) {
+            current = k;
+          } else {
+            break;
+          }
+        }
+      }
+      setActive(current);
+    }
+
+    function isOverlay() {
+      return window.matchMedia('(max-width: 1365px)').matches;
+    }
+
+    function setOpen(open) {
+      document.body.classList.toggle('kira-toc-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function goTo(index) {
+      items[index].heading.target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+      setActive(index);
+      if (isOverlay()) setOpen(false);
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!document.body.classList.contains('kira-toc-open'));
+    });
+    closeBtn.addEventListener('click', function () {
+      setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.keyCode === 27) setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!isOverlay()) return;
+      if (!document.body.classList.contains('kira-toc-open')) return;
+      if (aside.contains(e.target)) return;
+      setOpen(false);
+    });
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        updateActive();
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener(
+      'scroll',
+      function (e) {
+        if (aside.contains(e.target)) return;
+        onScroll();
+      },
+      true
+    );
+
+    updateActive();
+    window.addEventListener('load', updateActive);
+    setTimeout(updateActive, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildToc);
+  } else {
+    buildToc();
+  }
 })();
 </script>
 <script>
